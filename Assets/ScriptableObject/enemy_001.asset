@@ -15,4 +15,4 @@ MonoBehaviour:
   entityId: enemy_001
   entityName: Enemy_001
   maxHealth: 100
-  visionRange: 1
+  visionRange: 2
