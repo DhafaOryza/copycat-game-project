@@ -1,7 +1,8 @@
-using LandSword.CoreGame.Interface;
+using System;
 using UnityEngine;
+using LandSword.CoreGame.Interface;
 
-namespace LandSword.CoreGame.entity
+namespace LandSword.CoreGame.Entity
 {
     /// <summary>
     /// Base class for all living entities (Player, Enemy). Handles health, damage, and physics setup.
@@ -14,19 +15,13 @@ namespace LandSword.CoreGame.entity
         protected float _currentHealth;
         protected Rigidbody2D _rigidbody;
 
-        /// <summary>
-        /// Gets the current health of the entity.
-        /// </summary>
-        public float CurrentHealth => _currentHealth;
+        // Event yang akan dipanggil setiap kali darah berubah
+        public event Action<float, float> OnHealthChanged;
 
-        /// <summary>
-        /// Gets whether the entity is currently dead.
-        /// </summary>
+        public float CurrentHealth => _currentHealth;
+        public float MaxHealth => _maxHealth;
         public bool IsDead => _currentHealth <= 0f;
 
-        /// <summary>
-        /// Initializes the physics setup and resets health to max.
-        /// </summary>
         protected virtual void Awake()
         {
             _rigidbody = GetComponent<Rigidbody2D>();
@@ -34,18 +29,20 @@ namespace LandSword.CoreGame.entity
             _rigidbody.freezeRotation = true;
             
             _currentHealth = _maxHealth;
+            
+            // Panggil event di awal untuk inisialisasi UI
+            OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
         }
 
-        /// <summary>
-        /// Applies damage to the entity. Ignores damage if already dead.
-        /// </summary>
-        /// <param name="amount">The amount of damage to take.</param>
         public virtual void TakeDamage(float amount)
         {
             if (IsDead) return;
 
             _currentHealth -= amount;
             Debug.Log($"{gameObject.name} took {amount} damage. Health: {_currentHealth}");
+
+            // Panggil event setiap kali menerima damage
+            OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
 
             if (_currentHealth <= 0f)
             {
@@ -54,9 +51,6 @@ namespace LandSword.CoreGame.entity
             }
         }
 
-        /// <summary>
-        /// Abstract method to handle death logic. Must be implemented by child classes.
-        /// </summary>
         protected abstract void Die();
     }
 }

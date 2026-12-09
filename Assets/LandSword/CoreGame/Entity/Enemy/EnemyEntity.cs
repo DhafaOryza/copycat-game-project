@@ -1,6 +1,6 @@
 using UnityEngine;
 using LandSword.CoreGame.Player;
-using LandSword.CoreGame.entity;
+using LandSword.CoreGame.Entity;
 
 namespace LandSword.CoreGame.Enemy
 {

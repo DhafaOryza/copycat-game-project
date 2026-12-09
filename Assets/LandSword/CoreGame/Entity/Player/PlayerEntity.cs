@@ -1,4 +1,4 @@
-using LandSword.CoreGame.entity;
+using LandSword.CoreGame.Entity;
 using UnityEngine;
 
 namespace LandSword.CoreGame.Player
