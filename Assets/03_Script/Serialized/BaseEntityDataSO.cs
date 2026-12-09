@@ -1,10 +1,20 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "BaseEntityDataSO", menuName = "BaseEntityDataSO", order = 0)]
-public class BaseEntityDataSO : ScriptableObject 
+[CreateAssetMenu(
+    fileName = "BaseEntityDataSO",
+    menuName = "Game/Entity/Base Entity Data"
+)]
+public class BaseEntityDataSO : ScriptableObject
 {
-    public string _idEntity;
-    public string _nameEntity;
-    public float _health;
+    [Header("Identity")]
+    [SerializeField] private string entityId;
+    [SerializeField] private string entityName;
+
+    [Header("Base Stats")]
+    [Min(1)]
+    [SerializeField] private float maxHealth = 100f;
+
+    public string EntityId => entityId;
+    public string EntityName => entityName;
+    public float MaxHealth => maxHealth;
 }
-   
