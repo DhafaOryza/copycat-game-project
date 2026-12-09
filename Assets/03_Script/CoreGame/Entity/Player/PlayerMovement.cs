@@ -5,6 +5,9 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Dependencies")]
     [SerializeField] private GridManager gridManager;
+    [SerializeField] private OccupancyManager occupancyManager;
+    [SerializeField] private PlayerBaseEntity playerEntity;
+    [SerializeField] private EntityVisualFacing visualFacing;
     [SerializeField] private Camera targetCamera;
 
     [Header("Starting Position")]
@@ -15,59 +18,91 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Color invalidMoveColor = Color.red;
     [SerializeField] private Color occupiedColor = Color.blue;
 
-    // Movement notification event: sends (previousCoordinate, newCoordinate)
     public event Action<GridCoordinate, GridCoordinate> OnPlayerMoved;
 
     public GridCoordinate CurrentCoordinate { get; private set; }
 
     private GridTileView lastHoveredTile;
+    private bool isPreviewActive = true;
 
     private void Awake()
     {
-        if (targetCamera == null)
+        if (targetCamera == null) targetCamera = Camera.main;
+        if (playerEntity == null) playerEntity = GetComponent<PlayerBaseEntity>();
+        if (visualFacing == null) visualFacing = GetComponent<EntityVisualFacing>();
+    }
+
+    private void OnEnable()
+    {
+        if (playerEntity != null)
         {
-            targetCamera = Camera.main;
+            playerEntity.OnEntityDied += HandlePlayerDied;
         }
+    }
+
+    private void OnDisable()
+    {
+        if (playerEntity != null)
+        {
+            playerEntity.OnEntityDied -= HandlePlayerDied;
+        }
+        ClearHover();
     }
 
     private void Start()
     {
-        if (gridManager == null)
+        if (gridManager == null || occupancyManager == null)
         {
-            Debug.LogError("PlayerMovement: GridManager reference is missing!", this);
+            Debug.LogError("PlayerMovement: Dependensi GridManager atau OccupancyManager hilang!", this);
             return;
         }
 
-        // Initialize Player coordinate and snap to world position
         CurrentCoordinate = startingCoordinate;
 
         if (!gridManager.IsInsideGrid(CurrentCoordinate))
         {
-            Debug.LogWarning($"PlayerMovement: Starting coordinate {startingCoordinate} is outside grid boundaries. Defaulting to (0, 0).", this);
             CurrentCoordinate = new GridCoordinate(0, 0);
         }
 
         SnapToCoordinate(CurrentCoordinate);
-
-        // Mark player's initial tile visual as occupied
-        GridTileView initialTile = gridManager.GetTileView(CurrentCoordinate);
-        if (initialTile != null)
-        {
-            initialTile.SetColor(occupiedColor);
-        }
+        occupancyManager.Register(playerEntity, CurrentCoordinate);
     }
 
     private void Update()
     {
-        if (gridManager == null || targetCamera == null) return;
+        if (gridManager == null || targetCamera == null || !isPreviewActive) return;
 
         HandleTileHover();
-        HandleMouseClick();
     }
 
-    /// <summary>
-    /// Converts mouse position to world space, tracks hovered tile, and applies feedback colors.
-    /// </summary>
+    private void HandlePlayerDied(BaseEntity entity)
+    {
+        ClearHover();
+        if (occupancyManager != null)
+        {
+            occupancyManager.Unregister(CurrentCoordinate);
+        }
+        enabled = false;
+    }
+
+    public void SetPreviewActive(bool active)
+    {
+        isPreviewActive = active;
+        if (!active)
+        {
+            ClearHover();
+        }
+    }
+
+    public void ClearHover()
+    {
+        if (lastHoveredTile != null)
+        {
+            lastHoveredTile.ResetColor();
+            lastHoveredTile = null;
+        }
+    }
+
     private void HandleTileHover()
     {
         Vector3 mouseWorldPosition = GetMouseWorldPosition();
@@ -77,38 +112,25 @@ public class PlayerMovement : MonoBehaviour
             ? gridManager.GetTileView(hoveredCoord)
             : null;
 
-        // Tile did not change this frame
         if (currentTile == lastHoveredTile) return;
 
-        // 1. Restore previous tile visual
         if (lastHoveredTile != null)
         {
-            if (IsTileOccupied(lastHoveredTile.Coordinate))
-            {
-                lastHoveredTile.SetColor(occupiedColor);
-            }
-            else
-            {
-                lastHoveredTile.ResetColor();
-            }
+            lastHoveredTile.ResetColor();
         }
 
-        // 2. Color new hovered tile
         if (currentTile != null)
         {
-            if (IsTileOccupied(currentTile.Coordinate))
+            if (occupancyManager.IsTileOccupied(currentTile.Coordinate))
             {
-                // Entity-occupied tiles always remain blue
                 currentTile.SetColor(occupiedColor);
             }
             else if (IsValidDestination(currentTile.Coordinate))
             {
-                // Neighboring valid empty tile
                 currentTile.SetColor(validMoveColor);
             }
             else
             {
-                // Invalid destination (too far or self)
                 currentTile.SetColor(invalidMoveColor);
             }
         }
@@ -117,77 +139,39 @@ public class PlayerMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Listens for left-click and initiates movement if destination is valid.
+    /// Dipanggil oleh GridPreviewController ketika petak valid diklik untuk bergerak.
     /// </summary>
-    private void HandleMouseClick()
+    public bool TryMoveTo(GridCoordinate destination)
     {
-        if (!Input.GetMouseButtonDown(0)) return;
+        if (!IsValidDestination(destination)) return false;
 
-        Vector3 mouseWorldPosition = GetMouseWorldPosition();
-        GridCoordinate clickedCoord = gridManager.GetGridCoordinate(mouseWorldPosition);
+        GridCoordinate previous = CurrentCoordinate;
 
-        if (IsValidDestination(clickedCoord))
-        {
-            ExecuteMove(clickedCoord);
-        }
-    }
+        Vector2 moveDirection = new Vector2(destination.X - CurrentCoordinate.X, destination.Y - CurrentCoordinate.Y);
 
-    /// <summary>
-    /// Executes the move, updates visual states, and notifies listeners.
-    /// </summary>
-    private void ExecuteMove(GridCoordinate destination)
-    {
-        GridCoordinate previousCoordinate = CurrentCoordinate;
-
-        // Reset previous tile color since player left it
-        GridTileView previousTile = gridManager.GetTileView(previousCoordinate);
-        if (previousTile != null)
-        {
-            previousTile.ResetColor();
-        }
-
-        // Update coordinate and world position
+        occupancyManager.MoveEntity(playerEntity, previous, destination);
         CurrentCoordinate = destination;
         SnapToCoordinate(CurrentCoordinate);
 
-        // Highlight new occupied tile
-        GridTileView newTile = gridManager.GetTileView(CurrentCoordinate);
-        if (newTile != null)
+        if (visualFacing != null)
         {
-            newTile.SetColor(occupiedColor);
+            visualFacing.SetFacingFromMovement(moveDirection);
         }
 
-        // Keep hover state synchronized
-        lastHoveredTile = newTile;
-
-        // Notify systems (e.g., TurnManager in future milestones)
-        OnPlayerMoved?.Invoke(previousCoordinate, CurrentCoordinate);
+        ClearHover();
+        OnPlayerMoved?.Invoke(previous, CurrentCoordinate);
+        return true;
     }
 
-    /// <summary>
-    /// Checks 8-directional King's movement distance: max distance 1 in Chebyshev metric.
-    /// </summary>
     public bool IsValidDestination(GridCoordinate destination)
     {
         if (!gridManager.IsInsideGrid(destination)) return false;
-        if (IsTileOccupied(destination)) return false;
+        if (occupancyManager.IsTileOccupied(destination)) return false;
 
-        int deltaX = Mathf.Abs(destination.X - CurrentCoordinate.X);
-        int deltaY = Mathf.Abs(destination.Y - CurrentCoordinate.Y);
+        int dx = Mathf.Abs(destination.X - CurrentCoordinate.X);
+        int dy = Mathf.Abs(destination.Y - CurrentCoordinate.Y);
 
-        // Chebyshev distance: Max(dx, dy)
-        // distance == 1 means an 8-way adjacent neighboring tile
-        return Mathf.Max(deltaX, deltaY) == 1;
-    }
-
-    /// <summary>
-    /// Checks whether a tile is currently occupied.
-    /// For this milestone, the Player's own tile is recognized as occupied.
-    /// Can be expanded later for enemies without rewriting movement code.
-    /// </summary>
-    public bool IsTileOccupied(GridCoordinate coordinate)
-    {
-        return coordinate == CurrentCoordinate;
+        return Mathf.Max(dx, dy) == 1;
     }
 
     private void SnapToCoordinate(GridCoordinate coordinate)
@@ -196,11 +180,10 @@ public class PlayerMovement : MonoBehaviour
         transform.position = new Vector3(worldPos.x, worldPos.y, transform.position.z);
     }
 
-    private Vector3 GetMouseWorldPosition()
+    public Vector3 GetMouseWorldPosition()
     {
-        Vector3 mouseScreenPosition = Input.mousePosition;
-        // In 2D orthographic, distance between camera and plane (z = 0)
-        mouseScreenPosition.z = -targetCamera.transform.position.z;
-        return targetCamera.ScreenToWorldPoint(mouseScreenPosition);
+        Vector3 mouseScreen = Input.mousePosition;
+        mouseScreen.z = -targetCamera.transform.position.z;
+        return targetCamera.ScreenToWorldPoint(mouseScreen);
     }
 }
