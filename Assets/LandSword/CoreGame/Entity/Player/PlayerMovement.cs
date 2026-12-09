@@ -28,8 +28,6 @@ namespace LandSword.CoreGame.Player
         private void Awake()
         {
             _rigidbody = GetComponent<Rigidbody2D>();
-            _rigidbody.gravityScale = 0f;
-            _rigidbody.freezeRotation = true;
 
             _moveAction = new InputAction("Move", InputActionType.Value);
             _moveAction.AddCompositeBinding("2DVector")

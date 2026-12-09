@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 6820512426752627554}
   - component: {fileID: 2277468566773585954}
   m_Layer: 0
-  m_Name: Raycast_Line
+  m_Name: TracerLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -102,7 +102,7 @@ LineRenderer:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 1
-        value: 0.06980303
+        value: 0.09061602
         inSlope: 0
         outSlope: 0
         tangentMode: 0
