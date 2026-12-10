@@ -8,6 +8,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private OccupancyManager occupancyManager;
     [SerializeField] private PlayerBaseEntity playerEntity;
     [SerializeField] private EntityVisualFacing visualFacing;
+    [SerializeField] private TurnManager turnManager;
     [SerializeField] private Camera targetCamera;
 
     [Header("Starting Position")]
@@ -38,6 +39,11 @@ public class PlayerMovement : MonoBehaviour
         {
             playerEntity.OnEntityDied += HandlePlayerDied;
         }
+
+        if (turnManager != null)
+        {
+            turnManager.OnTurnStateChanged += HandleTurnStateChanged;
+        }
     }
 
     private void OnDisable()
@@ -46,6 +52,12 @@ public class PlayerMovement : MonoBehaviour
         {
             playerEntity.OnEntityDied -= HandlePlayerDied;
         }
+
+        if (turnManager != null)
+        {
+            turnManager.OnTurnStateChanged -= HandleTurnStateChanged;
+        }
+
         ClearHover();
     }
 
@@ -70,9 +82,21 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        // Hanya proses visual hover jika:
+        // 1. Preview sedang aktif
+        // 2. Giliran saat ini adalah PlayerTurn
         if (gridManager == null || targetCamera == null || !isPreviewActive) return;
+        if (turnManager != null && !turnManager.IsPlayerTurn) return;
 
         HandleTileHover();
+    }
+
+    private void HandleTurnStateChanged(TurnState newState)
+    {
+        if (newState != TurnState.PlayerTurn)
+        {
+            ClearHover();
+        }
     }
 
     private void HandlePlayerDied(BaseEntity entity)
@@ -143,6 +167,9 @@ public class PlayerMovement : MonoBehaviour
     /// </summary>
     public bool TryMoveTo(GridCoordinate destination)
     {
+        // Kunci pergerakan jika bukan giliran Player
+        if (turnManager != null && !turnManager.IsPlayerTurn) return false;
+
         if (!IsValidDestination(destination)) return false;
 
         GridCoordinate previous = CurrentCoordinate;
@@ -159,6 +186,8 @@ public class PlayerMovement : MonoBehaviour
         }
 
         ClearHover();
+
+        // Memicu siklus giliran ke TurnManager
         OnPlayerMoved?.Invoke(previous, CurrentCoordinate);
         return true;
     }
