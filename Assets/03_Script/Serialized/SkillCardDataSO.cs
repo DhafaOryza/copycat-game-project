@@ -4,6 +4,7 @@ public enum SkillType
 {
     MeleeAttack,
     RangedAttack,
+    Movement,
     Utility
 }
 

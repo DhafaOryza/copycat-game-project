@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -18,6 +19,7 @@ public class GridPreviewController : MonoBehaviour
     [SerializeField] private SkillRangeVisualizer skillVisualizer;
     [SerializeField] private SkillTargetValidator skillValidator;
     [SerializeField] private SkillExecutor skillExecutor;
+    [SerializeField] private DodgePathCalculator dodgeCalculator;
 
     private GridPreviewMode currentMode = GridPreviewMode.PlayerMovement;
     private GridPreviewMode previousMode = GridPreviewMode.PlayerMovement;
@@ -25,6 +27,7 @@ public class GridPreviewController : MonoBehaviour
 
     private SkillCardDataSO selectedSkillData;
     private SkillCardView selectedSkillCardView;
+    private List<GridCoordinate> currentDodgeDestinations = new List<GridCoordinate>();
 
     public GridPreviewMode CurrentMode => currentMode;
 
@@ -37,6 +40,7 @@ public class GridPreviewController : MonoBehaviour
         if (skillVisualizer == null) skillVisualizer = FindFirstObjectByType<SkillRangeVisualizer>();
         if (skillValidator == null) skillValidator = FindFirstObjectByType<SkillTargetValidator>();
         if (skillExecutor == null) skillExecutor = FindFirstObjectByType<SkillExecutor>();
+        if (dodgeCalculator == null) dodgeCalculator = FindFirstObjectByType<DodgePathCalculator>();
     }
 
     private void Start()
@@ -50,7 +54,7 @@ public class GridPreviewController : MonoBehaviour
 
     private void Update()
     {
-        // 1. KLIK KANAN: Batalkan SkillExecute mode jika sedang aktif
+        // 1. KLIK KANAN: Batalkan SkillExecute mode
         if (Input.GetMouseButtonDown(1))
         {
             if (currentMode == GridPreviewMode.SkillExecute)
@@ -60,39 +64,33 @@ public class GridPreviewController : MonoBehaviour
             }
         }
 
-        // 2. Mode SkillExecute: Kelola hover target merah dan eksekusi klik kiri
+        // 2. Mode SkillExecute
         if (currentMode == GridPreviewMode.SkillExecute)
         {
             HandleSkillExecuteInput();
             return;
         }
 
-        // 3. Mode Normal (PlayerMovement / EntityVision): Abaikan jika kursor di atas UI
+        // 3. Mode Normal
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
             return;
 
         HandleStandardInput();
     }
 
-    /// <summary>
-    /// Dipanggil saat kartu di deck diklik.
-    /// </summary>
     public void SelectSkillCard(SkillCardDataSO skillData, SkillCardView cardView)
     {
-        // Jika mengklik kartu yang sama yang sedang terpilih -> batalkan
         if (currentMode == GridPreviewMode.SkillExecute && selectedSkillCardView == cardView)
         {
             CancelSkillExecute();
             return;
         }
 
-        // Jika sebelumnya sudah ada kartu lain yang terpilih, normalkan skalanya
         if (selectedSkillCardView != null)
         {
             selectedSkillCardView.SetSelected(false);
         }
 
-        // Simpan mode sebelumnya untuk pemulihan saat cancel
         if (currentMode != GridPreviewMode.SkillExecute)
         {
             previousMode = currentMode;
@@ -105,10 +103,6 @@ public class GridPreviewController : MonoBehaviour
         SetMode(GridPreviewMode.SkillExecute, selectedEntity);
     }
 
-    /// <summary>
-    /// Membatalkan mode SkillExecute dan kembali ke mode sebelumnya.
-    /// Dapat dihubungkan ke tombol Cancel UI di masa depan.
-    /// </summary>
     public void CancelSkillExecute()
     {
         if (currentMode != GridPreviewMode.SkillExecute) return;
@@ -120,13 +114,13 @@ public class GridPreviewController : MonoBehaviour
         }
 
         selectedSkillData = null;
+        currentDodgeDestinations.Clear();
 
         if (skillVisualizer != null)
         {
             skillVisualizer.ClearHighlight();
         }
 
-        // Kembalikan ke mode sebelumnya
         SetMode(previousMode, selectedEntity);
     }
 
@@ -135,44 +129,71 @@ public class GridPreviewController : MonoBehaviour
         Vector3 mouseWorld = playerMovement.GetMouseWorldPosition();
         GridCoordinate hoveredCoord = gridManager.GetGridCoordinate(mouseWorld);
 
-        // Update hover visual (Merah jika di atas Enemy yang valid, Biru jika tidak)
-        if (skillVisualizer != null && playerMovement != null)
+        // A. JIKA SKILL BERTIPE MOVEMENT (DODGE)
+        if (selectedSkillData.SkillType == SkillType.Movement)
         {
-            skillVisualizer.UpdateHoverTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, skillValidator);
-        }
-
-        // KLIK KIRI: Eksekusi skill jika kursor berada di atas target valid
-        if (Input.GetMouseButtonDown(0))
-        {
-            // Abaikan jika pemain mengklik elemen UI (misal mengklik kartu lain di deck)
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-                return;
-
-            if (!gridManager.IsInsideGrid(hoveredCoord)) return;
-
-            // Validasi target
-            if (skillValidator != null && skillValidator.ValidateSmallSwordTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, out _))
+            if (skillVisualizer != null)
             {
-                bool success = skillExecutor.TryExecuteSmallSword(selectedSkillData, hoveredCoord);
-                if (success)
-                {
-                    // Sukses: bersihkan seleksi dan kembalikan ke PlayerMovement
-                    if (selectedSkillCardView != null)
-                    {
-                        selectedSkillCardView.SetSelected(false);
-                        selectedSkillCardView = null;
-                    }
+                skillVisualizer.UpdateHoverDodge(hoveredCoord, currentDodgeDestinations);
+            }
 
-                    selectedSkillData = null;
-                    skillVisualizer.ClearHighlight();
-                    SetMode(GridPreviewMode.PlayerMovement, playerMovement.GetComponent<BaseEntity>());
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                    return;
+
+                if (!gridManager.IsInsideGrid(hoveredCoord)) return;
+
+                if (currentDodgeDestinations.Contains(hoveredCoord))
+                {
+                    bool success = skillExecutor.TryExecuteDodge(selectedSkillData, hoveredCoord, currentDodgeDestinations);
+                    if (success)
+                    {
+                        FinishSkillExecution();
+                    }
                 }
             }
-            else
+        }
+        // B. JIKA SKILL SERANGAN (SMALL SWORD)
+        else
+        {
+            if (skillVisualizer != null && playerMovement != null)
             {
-                Debug.Log("<color=yellow>[Skill]</color> Target tidak valid untuk dieksekusi.");
+                skillVisualizer.UpdateHoverTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, skillValidator);
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                    return;
+
+                if (!gridManager.IsInsideGrid(hoveredCoord)) return;
+
+                if (skillValidator != null && skillValidator.ValidateSmallSwordTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, out _))
+                {
+                    bool success = skillExecutor.TryExecuteSmallSword(selectedSkillData, hoveredCoord);
+                    if (success)
+                    {
+                        FinishSkillExecution();
+                    }
+                }
             }
         }
+    }
+
+    private void FinishSkillExecution()
+    {
+        if (selectedSkillCardView != null)
+        {
+            selectedSkillCardView.SetSelected(false);
+            selectedSkillCardView = null;
+        }
+
+        selectedSkillData = null;
+        currentDodgeDestinations.Clear();
+        if (skillVisualizer != null) skillVisualizer.ClearHighlight();
+
+        SetMode(GridPreviewMode.PlayerMovement, playerMovement.GetComponent<BaseEntity>());
     }
 
     private void HandleStandardInput()
@@ -186,14 +207,12 @@ public class GridPreviewController : MonoBehaviour
 
         BaseEntity clickedEntity = occupancyManager.GetEntityAt(clickedCoord);
 
-        // Klik Enemy -> Tampilkan Vision Enemy
         if (clickedEntity is EnemyBaseEntity enemy && !enemy.IsDead)
         {
             SetMode(GridPreviewMode.EntityVision, enemy);
             return;
         }
 
-        // Klik Player -> Kembali ke PlayerMovement atau jalankan Wait
         if (clickedEntity is PlayerBaseEntity player)
         {
             if (currentMode == GridPreviewMode.EntityVision)
@@ -204,7 +223,6 @@ public class GridPreviewController : MonoBehaviour
             return;
         }
 
-        // Klik petak kosong -> Pergerakan
         if (currentMode == GridPreviewMode.PlayerMovement && clickedEntity == null)
         {
             playerMovement.TryMoveTo(clickedCoord);
@@ -213,7 +231,6 @@ public class GridPreviewController : MonoBehaviour
 
     public void SetMode(GridPreviewMode newMode, BaseEntity targetEntity)
     {
-        // Bersihkan seluruh preview sebelum berganti mode
         if (visionPreview != null) visionPreview.ClearPreview();
         if (playerMovement != null) playerMovement.SetPreviewActive(false);
         if (skillVisualizer != null) skillVisualizer.ClearHighlight();
@@ -239,9 +256,28 @@ public class GridPreviewController : MonoBehaviour
                 break;
 
             case GridPreviewMode.SkillExecute:
-                if (skillVisualizer != null && playerMovement != null && selectedSkillData != null)
+                if (selectedSkillData != null && playerMovement != null)
                 {
-                    skillVisualizer.ShowSkillRange(playerMovement.CurrentCoordinate, selectedSkillData);
+                    // Pilih tampilan preview berdasarkan tipe skill
+                    if (selectedSkillData.SkillType == SkillType.Movement)
+                    {
+                        int range = 1;
+                        if (selectedSkillData.StatsData != null)
+                        {
+                            float rVal = selectedSkillData.StatsData.GetStatValue("Range", 1f);
+                            if (rVal > 0f) range = Mathf.RoundToInt(rVal);
+                        }
+
+                        if (dodgeCalculator != null)
+                        {
+                            currentDodgeDestinations = dodgeCalculator.CalculateDodgeDestinations(playerMovement.CurrentCoordinate, range);
+                            skillVisualizer.ShowDodgeDestinations(currentDodgeDestinations);
+                        }
+                    }
+                    else
+                    {
+                        skillVisualizer.ShowSkillRange(playerMovement.CurrentCoordinate, selectedSkillData);
+                    }
                 }
                 break;
         }

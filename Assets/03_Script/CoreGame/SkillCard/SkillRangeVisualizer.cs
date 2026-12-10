@@ -4,8 +4,9 @@ using UnityEngine;
 public class SkillRangeVisualizer : MonoBehaviour
 {
     [SerializeField] private GridManager gridManager;
-    [SerializeField] private Color rangeColor = new Color(0.2f, 0.5f, 1f, 0.7f); // BIRU untuk jangkauan
-    [SerializeField] private Color validTargetColor = Color.red;                 // MERAH untuk target valid
+    [SerializeField] private Color rangeColor = new Color(0.2f, 0.5f, 1f, 0.7f); // BIRU untuk jangkauan / tujuan
+    [SerializeField] private Color validAttackColor = Color.red;                 // MERAH untuk target serangan valid
+    [SerializeField] private Color validDodgeColor = Color.green;                          // MERAH untuk target valid
 
     private readonly List<GridCoordinate> activeRangeCoords = new List<GridCoordinate>();
     private GridCoordinate lastHoveredTarget = new GridCoordinate(-999, -999);
@@ -70,7 +71,6 @@ public class SkillRangeVisualizer : MonoBehaviour
     {
         if (hoveredCoord == lastHoveredTarget) return;
 
-        // 1. Kembalikan tile hover sebelumnya ke warna BIRU jika masih dalam jangkauan
         if (activeRangeCoords.Contains(lastHoveredTarget))
         {
             GridTileView prevTile = gridManager.GetTileView(lastHoveredTarget);
@@ -80,7 +80,6 @@ public class SkillRangeVisualizer : MonoBehaviour
             }
         }
 
-        // 2. Jika tile baru berada di dalam jangkauan dan memiliki Enemy yang valid: warnai MERAH
         if (activeRangeCoords.Contains(hoveredCoord) && validator != null)
         {
             if (validator.ValidateSmallSwordTarget(playerCoord, hoveredCoord, skillData, out _))
@@ -88,9 +87,46 @@ public class SkillRangeVisualizer : MonoBehaviour
                 GridTileView currentTile = gridManager.GetTileView(hoveredCoord);
                 if (currentTile != null)
                 {
-                    currentTile.SetColor(validTargetColor);
+                    currentTile.SetColor(validAttackColor);
                 }
             }
+        }
+
+        lastHoveredTarget = hoveredCoord;
+    }
+
+    public void ShowDodgeDestinations(List<GridCoordinate> destination)
+    {
+        ClearHighlight();
+
+        if (gridManager == null || destination == null) return;
+
+        for (int i = 0 ; i < destination.Count; i++)
+        {
+            GridCoordinate target = destination[i];
+            activeRangeCoords.Add(target);
+
+            GridTileView tile = gridManager.GetTileView(target);
+            if (tile != null)
+                tile.SetColor(rangeColor);
+        }
+    }
+
+    public void UpdateHoverDodge(GridCoordinate hoveredCoord, List<GridCoordinate> validDestination)
+    {
+        if (hoveredCoord == lastHoveredTarget) return;
+
+        if (activeRangeCoords.Contains(lastHoveredTarget))
+        {
+            GridTileView prevTile = gridManager.GetTileView(lastHoveredTarget);
+            if (prevTile != null) prevTile.SetColor(rangeColor);
+        }
+
+        if (validDestination != null && validDestination.Contains(hoveredCoord))
+        {
+            GridTileView currentTile = gridManager.GetTileView(hoveredCoord);
+            if (currentTile != null)
+                currentTile.SetColor(validDodgeColor);
         }
 
         lastHoveredTarget = hoveredCoord;

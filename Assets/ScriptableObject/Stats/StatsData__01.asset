@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatsData
   stats:
   - statName: Range
-    statValue: 2
+    statValue: 1
     displaySuffix: 
   - statName: Damage
-    statValue: 10
+    statValue: 25
     displaySuffix: 

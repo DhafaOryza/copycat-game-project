@@ -168,7 +168,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1742097713}
-  m_Father: {fileID: 197971782}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &197971781
 GameObject:
@@ -206,7 +206,7 @@ Transform:
   - {fileID: 1450605306}
   - {fileID: 1517237797}
   - {fileID: 825803999}
-  - {fileID: 151397068}
+  - {fileID: 1586542732}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &256424181
@@ -302,6 +302,7 @@ MonoBehaviour:
   cardPrefab: {fileID: 8269696385451718048, guid: f8decaade2f754648b33bdfed1e23254, type: 3}
   startingCards:
   - {fileID: 11400000, guid: edaa70caf1286a547b3be3ea3f48f579, type: 2}
+  - {fileID: 11400000, guid: 69f5bc9dda65acc4584f1d31477b9db4, type: 2}
 --- !u!1 &427959784
 GameObject:
   m_ObjectHideFlags: 0
@@ -415,6 +416,7 @@ MonoBehaviour:
   skillVisualizer: {fileID: 1517237798}
   skillValidator: {fileID: 1450605305}
   skillExecutor: {fileID: 825804000}
+  dodgeCalculator: {fileID: 0}
 --- !u!1 &690566919
 GameObject:
   m_ObjectHideFlags: 0
@@ -607,6 +609,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillExecutor
   playerEntity: {fileID: 5867175769558820960}
   playerMovement: {fileID: 8596747761114893922}
+  occupancyManager: {fileID: 0}
   validator: {fileID: 1450605305}
 --- !u!1 &839132624
 GameObject:
@@ -1077,8 +1080,55 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillRangeVisualizer
   gridManager: {fileID: 151397067}
-  rangeColor: {r: 0.2, g: 0.5, b: 1, a: 0.7}
-  validTargetColor: {r: 0.390566, g: 0.6692867, b: 1, a: 1}
+  rangeColor: {r: 0.018504757, g: 0.09829923, b: 0.4264151, a: 0.7}
+  validAttackColor: {r: 1, g: 0, b: 0, a: 1}
+  validDodgeColor: {r: 0, g: 1, b: 0, a: 1}
+--- !u!1 &1586542731
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1586542732}
+  - component: {fileID: 1586542733}
+  m_Layer: 0
+  m_Name: DodgeCalculation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1586542732
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586542731}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 197971782}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1586542733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586542731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef6352d6a05e9e240bdc5648dbdf7512, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DodgePathCalculator
+  gridManager: {fileID: 151397067}
+  occupancyManager: {fileID: 770742757}
 --- !u!1 &1742097712
 GameObject:
   m_ObjectHideFlags: 0
@@ -1357,3 +1407,4 @@ SceneRoots:
   - {fileID: 197971782}
   - {fileID: 690566923}
   - {fileID: 1422162054}
+  - {fileID: 151397068}

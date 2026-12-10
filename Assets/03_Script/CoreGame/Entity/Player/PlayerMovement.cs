@@ -209,4 +209,15 @@ public class PlayerMovement : MonoBehaviour
         mouseScreen.z = -targetCamera.transform.position.z;
         return targetCamera.ScreenToWorldPoint(mouseScreen);
     }
+
+    public void TeleportTo(GridCoordinate destination)
+    {
+        Vector2 moveDir = new Vector2(destination.X - CurrentCoordinate.X, destination.Y - CurrentCoordinate.Y);
+
+        CurrentCoordinate = destination;
+        SnapToCoordinate(CurrentCoordinate);
+
+        if (visualFacing != null)
+            visualFacing.SetFacingFromMovement(moveDir);
+    }
 }
