@@ -9,6 +9,7 @@ public class SkillCardDragHandler : MonoBehaviour, IBeginDragHandler, IDragHandl
     private RectTransform rectTransform;
     private Transform originalParent;
     private int originalSiblingIndex;
+    private Canvas rootCanvas;
 
     private GridManager gridManager;
     private SkillTargetValidator validator;
@@ -21,23 +22,41 @@ public class SkillCardDragHandler : MonoBehaviour, IBeginDragHandler, IDragHandl
         cardView = GetComponent<SkillCardView>();
         canvasGroup = GetComponent<CanvasGroup>();
         rectTransform = GetComponent<RectTransform>();
+        rootCanvas = GetComponentInParent<Canvas>();
 
-        gridManager = FindFirstObjectByType<GridManager>();
-        validator = FindFirstObjectByType<SkillTargetValidator>();
-        visualizer = FindFirstObjectByType<SkillRangeVisualizer>();
-        executor = FindFirstObjectByType<SkillExecutor>();
-        playerMovement = FindFirstObjectByType<PlayerMovement>();
+        FindDependencies();
+    }
+
+    private void FindDependencies()
+    {
+        if (gridManager == null) gridManager = FindFirstObjectByType<GridManager>();
+        if (validator == null) validator = FindFirstObjectByType<SkillTargetValidator>();
+        if (visualizer == null) visualizer = FindFirstObjectByType<SkillRangeVisualizer>();
+        if (executor == null) executor = FindFirstObjectByType<SkillExecutor>();
+        if (playerMovement == null) playerMovement = FindFirstObjectByType<PlayerMovement>();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        FindDependencies();
+
         originalParent = transform.parent;
         originalSiblingIndex = transform.GetSiblingIndex();
 
-        // Angkat ke canvas teratas agar tidak tertutup kartu lain
-        transform.SetParent(transform.root);
+        // Angkat ke canvas utama agar kartu berada di lapisan paling depan
+        if (rootCanvas != null)
+        {
+            transform.SetParent(rootCanvas.transform, true);
+        }
+
         canvasGroup.blocksRaycasts = false;
         canvasGroup.alpha = 0.7f;
+
+        // KUNCI: Matikan hover PlayerMovement sementara agar tidak berebut warna tile
+        if (playerMovement != null)
+        {
+            playerMovement.SetPreviewActive(false);
+        }
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -58,6 +77,7 @@ public class SkillCardDragHandler : MonoBehaviour, IBeginDragHandler, IDragHandl
         canvasGroup.blocksRaycasts = true;
         canvasGroup.alpha = 1f;
 
+        // Kembalikan kartu ke posisi container semula
         transform.SetParent(originalParent);
         transform.SetSiblingIndex(originalSiblingIndex);
 
@@ -66,12 +86,17 @@ public class SkillCardDragHandler : MonoBehaviour, IBeginDragHandler, IDragHandl
             visualizer.ClearHighlight();
         }
 
+        // KUNCI: Aktifkan kembali hover PlayerMovement
+        if (playerMovement != null)
+        {
+            playerMovement.SetPreviewActive(true);
+        }
+
         if (gridManager != null && executor != null && playerMovement != null && cardView != null)
         {
             Vector3 worldPos = playerMovement.GetMouseWorldPosition();
             GridCoordinate targetCoord = gridManager.GetGridCoordinate(worldPos);
 
-            // Eksekusi skill jika dilepaskan di target valid
             executor.TryExecuteSmallSword(cardView.CurrentData, targetCoord);
         }
     }

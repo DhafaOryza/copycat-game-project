@@ -7,13 +7,18 @@ public class SkillRangeVisualizer : MonoBehaviour
 
     private GridTileView highlightedTile;
 
+    private void Awake()
+    {
+        if (gridManager == null) gridManager = FindFirstObjectByType<GridManager>();
+    }
+
     public void ShowTargetHighlight(GridCoordinate targetCoord, bool isValid)
     {
         ClearHighlight();
 
-        if (!gridManager.IsInsideGrid(targetCoord)) return;
+        if (gridManager == null || !gridManager.IsInsideGrid(targetCoord)) return;
 
-        // Hanya sorot warna hijau jika target valid
+        // Hanya warnai hijau jika target valid
         if (isValid)
         {
             highlightedTile = gridManager.GetTileView(targetCoord);

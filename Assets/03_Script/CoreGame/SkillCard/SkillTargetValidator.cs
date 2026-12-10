@@ -5,15 +5,21 @@ public class SkillTargetValidator : MonoBehaviour
     [SerializeField] private GridManager gridManager;
     [SerializeField] private OccupancyManager occupancyManager;
 
-    /// <summary>
-    /// Memvalidasi apakah target memenuhi aturan Small Sword:
-    /// - Harus berada di dalam grid.
-    /// - Harus ada EnemyBaseEntity yang masih hidup.
-    /// - Tepat 1 tile dalam 4 arah cardinal (Atas, Bawah, Kiri, Kanan). Diagonal dilarang.
-    /// </summary>
+    private void Awake()
+    {
+        if (gridManager == null) gridManager = FindFirstObjectByType<GridManager>();
+        if (occupancyManager == null) occupancyManager = FindFirstObjectByType<OccupancyManager>();
+    }
+
     public bool ValidateSmallSwordTarget(GridCoordinate playerCoord, GridCoordinate targetCoord, out EnemyBaseEntity validEnemy)
     {
         validEnemy = null;
+
+        if (gridManager == null || occupancyManager == null)
+        {
+            Debug.LogError("<color=red>[SkillTargetValidator]</color> GridManager atau OccupancyManager belum terhubung!");
+            return false;
+        }
 
         if (!gridManager.IsInsideGrid(targetCoord)) return false;
 
@@ -23,9 +29,12 @@ public class SkillTargetValidator : MonoBehaviour
         int absX = Mathf.Abs(dx);
         int absY = Mathf.Abs(dy);
 
-        // Hanya 4 arah cardinal dengan range tepat 1: (1,0), (-1,0), (0,1), (0,-1)
+        // Hanya 4 arah cardinal (Atas, Bawah, Kiri, Kanan) jarak tepat 1
         bool isCardinalAdjacent = (absX + absY == 1);
-        if (!isCardinalAdjacent) return false;
+        if (!isCardinalAdjacent)
+        {
+            return false;
+        }
 
         BaseEntity entityAtTarget = occupancyManager.GetEntityAt(targetCoord);
         if (entityAtTarget is EnemyBaseEntity enemy && !enemy.IsDead)
