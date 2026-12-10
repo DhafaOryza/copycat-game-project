@@ -82,9 +82,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        // Hanya proses visual hover jika:
-        // 1. Preview sedang aktif
-        // 2. Giliran saat ini adalah PlayerTurn
         if (gridManager == null || targetCamera == null || !isPreviewActive) return;
         if (turnManager != null && !turnManager.IsPlayerTurn) return;
 
@@ -162,9 +159,6 @@ public class PlayerMovement : MonoBehaviour
         lastHoveredTile = currentTile;
     }
 
-    /// <summary>
-    /// Dipanggil oleh GridPreviewController ketika petak valid diklik untuk bergerak.
-    /// </summary>
     public bool TryMoveTo(GridCoordinate destination)
     {
         // Kunci pergerakan jika bukan giliran Player
@@ -173,7 +167,6 @@ public class PlayerMovement : MonoBehaviour
         if (!IsValidDestination(destination)) return false;
 
         GridCoordinate previous = CurrentCoordinate;
-
         Vector2 moveDirection = new Vector2(destination.X - CurrentCoordinate.X, destination.Y - CurrentCoordinate.Y);
 
         occupancyManager.MoveEntity(playerEntity, previous, destination);
@@ -186,8 +179,6 @@ public class PlayerMovement : MonoBehaviour
         }
 
         ClearHover();
-
-        // Memicu siklus giliran ke TurnManager
         OnPlayerMoved?.Invoke(previous, CurrentCoordinate);
         return true;
     }

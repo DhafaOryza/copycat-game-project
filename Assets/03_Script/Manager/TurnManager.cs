@@ -17,11 +17,10 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private PlayerBaseEntity playerEntity;
 
     [Header("Enemies in Scene")]
-    [Tooltip("Daftar musuh aktif. Dapat diisi via Inspector atau register otomatis.")]
     [SerializeField] private List<EnemyAIController> enemies = new List<EnemyAIController>();
 
     [Header("Turn Timing")]
-    [Tooltip("Jeda waktu antar-langkah musuh agar pergerakan terlihat jelas dan berurutan.")]
+    [Tooltip("Jeda waktu antar aksi musuh agar terlihat teratur dan tidak instan.")]
     [Min(0f)]
     [SerializeField] private float delayBetweenEnemies = 0.15f;
 
@@ -75,48 +74,59 @@ public class TurnManager : MonoBehaviour
         SetState(TurnState.PlayerTurn);
     }
 
-    /// <summary>
-    /// Dipicu setelah Player berhasil berpindah satu petak.
-    /// </summary>
     private void HandlePlayerMoved(GridCoordinate previousCoord, GridCoordinate newCoord)
     {
         if (CurrentState != TurnState.PlayerTurn) return;
 
-        // Jika player ternyata mati karena sesuatu setelah bergerak, jangan jalankan turn musuh
         if (playerEntity != null && playerEntity.IsDead)
         {
             SetState(TurnState.GameOver);
             return;
         }
 
-        // Mulai fase Enemy Turn
         SetState(TurnState.EnemyTurn);
         enemyTurnCoroutine = StartCoroutine(ExecuteEnemyTurnsCoroutine(newCoord));
     }
 
-    /// <summary>
-    /// Menjalankan giliran seluruh musuh secara berurutan dan menunggu giliran sebelumnya selesai.
-    /// </summary>
     private IEnumerator ExecuteEnemyTurnsCoroutine(GridCoordinate playerCoordinate)
     {
         for (int i = 0; i < enemies.Count; i++)
         {
             EnemyAIController enemy = enemies[i];
+
             if (enemy == null) continue;
             if (!enemy.gameObject.activeInHierarchy) continue;
+
             EnemyBaseEntity enemyBase = enemy.GetComponent<EnemyBaseEntity>();
             if (enemyBase != null && enemyBase.IsDead) continue;
-            enemy.TakeTurn(playerCoordinate);
+
+            // Eksekusi TEPAT SATU aksi untuk musuh ini (Move / Turn / Attack)
+            enemy.TakeTurn(playerCoordinate, playerEntity);
+
+            // Jika Player mati akibat serangan musuh ini, hentikan Enemy berikutnya segera!
+            if (playerEntity != null && playerEntity.IsDead)
+            {
+                SetState(TurnState.GameOver);
+                enemyTurnCoroutine = null;
+                yield break;
+            }
+
             if (delayBetweenEnemies > 0f)
+            {
                 yield return new WaitForSeconds(delayBetweenEnemies);
+            }
         }
 
         enemyTurnCoroutine = null;
 
         if (playerEntity != null && playerEntity.IsDead)
+        {
             SetState(TurnState.GameOver);
+        }
         else
+        {
             SetState(TurnState.PlayerTurn);
+        }
     }
 
     private void HandlePlayerDied(BaseEntity entity)

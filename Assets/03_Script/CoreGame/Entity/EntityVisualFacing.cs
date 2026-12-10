@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class EntityVisualFacing : MonoBehaviour
@@ -38,28 +39,37 @@ public class EntityVisualFacing : MonoBehaviour
         visualRoot.localEulerAngles = new Vector3(0f, 0f, angle);
     }
 
+    public Direction GetDirectionToTarget(int dx, int dy)
+    {
+        int absX = Mathf.Abs(dx);
+        int absY = Mathf.Abs(dy);
+
+        if (absX > absY)
+            return dx > 0 ? Direction.Right : Direction.Left;
+
+        if (absY > absX)
+            return dy > 0 ? Direction.Up : Direction.Down;
+
+        if (dx > 0 && currentFacing == Direction.Right) return Direction.Right;
+        if (dx < 0 && currentFacing == Direction.Left) return Direction.Left;
+        if (dy > 0 && currentFacing == Direction.Up) return Direction.Up;
+        if (dy < 0 && currentFacing == Direction.Down) return Direction.Down;
+
+        return dx > 0 ? Direction.Right : Direction.Left;
+    }
+
     /// <summary>
     /// Menentukan arah hadap dari vektor arah gerak.
     /// Memilih sumbu dominan. Jika sama kuat (diagonal), mempertahankan arah sebelumnya.
     /// </summary>
     public void SetFacingFromMovement(Vector2 movementDirection)
     {
-        float absX = Mathf.Abs(movementDirection.x);
-        float absY = Mathf.Abs(movementDirection.y);
+        int dx = Mathf.RoundToInt(movementDirection.x);
+        int dy = Mathf.RoundToInt(movementDirection.y);
 
-        // Jika tidak ada gerakan atau diagonal murni (absX == absY), pertahankan arah
-        if (Mathf.Approximately(absX, absY))
-        {
-            return;
-        }
+        if (dx == 0 && dy == 0) return;
 
-        if (absX > absY)
-        {
-            SetFacing(movementDirection.x > 0 ? Direction.Right : Direction.Left);
-        }
-        else
-        {
-            SetFacing(movementDirection.y > 0 ? Direction.Up : Direction.Down);
-        }
+        Direction bestDirection = GetDirectionToTarget(dx, dy);
+        SetFacing(bestDirection);
     }
 }
