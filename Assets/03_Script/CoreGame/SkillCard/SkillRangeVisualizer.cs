@@ -21,7 +21,7 @@ public class SkillRangeVisualizer : MonoBehaviour
     }
 
     /// <summary>
-    /// Menampilkan seluruh petak jangkauan skill dalam warna BIRU.
+    /// Menampilkan seluruh petak jangkauan sepanjang nilai Range dalam warna BIRU.
     /// </summary>
     public void ShowSkillRange(GridCoordinate playerCoord, SkillCardDataSO skillData)
     {
@@ -29,12 +29,30 @@ public class SkillRangeVisualizer : MonoBehaviour
 
         if (gridManager == null || skillData == null) return;
 
-        // Untuk Small Sword: 4 arah cardinal jarak 1
+        int range = 1;
+        if (skillData.StatsData != null)
+        {
+            float rangeVal = skillData.StatsData.GetStatValue("Range", -1f);
+            if (rangeVal > 0f)
+            {
+                range = Mathf.RoundToInt(rangeVal);
+            }
+            else
+            {
+                Debug.LogWarning($"[SkillRangeVisualizer] Stat 'Range' tidak ditemukan pada {skillData.SkillName}. Menggunakan default Range 1.");
+            }
+        }
+
+        // Loop untuk 4 arah cardinal sepanjang nilai Range
         foreach (var dir in CardinalDirections)
         {
-            GridCoordinate target = new GridCoordinate(playerCoord.X + dir.dx, playerCoord.Y + dir.dy);
-            if (gridManager.IsInsideGrid(target))
+            for (int step = 1; step <= range; step++)
             {
+                GridCoordinate target = new GridCoordinate(playerCoord.X + dir.dx * step, playerCoord.Y + dir.dy * step);
+
+                // Jika keluar dari batas grid, hentikan pembuatan tile ke arah ini
+                if (!gridManager.IsInsideGrid(target)) break;
+
                 activeRangeCoords.Add(target);
                 GridTileView tile = gridManager.GetTileView(target);
                 if (tile != null)
@@ -46,11 +64,9 @@ public class SkillRangeVisualizer : MonoBehaviour
     }
 
     /// <summary>
-    /// Memperbarui visual saat kursor melayang di atas tile:
-    /// - Jika kursor di atas Enemy yang valid di area jangkauan: warnai MERAH.
-    /// - Jika kursor keluar: kembalikan ke warna BIRU.
+    /// Memperbarui visual tile saat kursor diarahkan ke Enemy di dalam jangkauan Range.
     /// </summary>
-    public void UpdateHoverTarget(GridCoordinate playerCoord, GridCoordinate hoveredCoord, SkillTargetValidator validator)
+    public void UpdateHoverTarget(GridCoordinate playerCoord, GridCoordinate hoveredCoord, SkillCardDataSO skillData, SkillTargetValidator validator)
     {
         if (hoveredCoord == lastHoveredTarget) return;
 
@@ -67,7 +83,7 @@ public class SkillRangeVisualizer : MonoBehaviour
         // 2. Jika tile baru berada di dalam jangkauan dan memiliki Enemy yang valid: warnai MERAH
         if (activeRangeCoords.Contains(hoveredCoord) && validator != null)
         {
-            if (validator.ValidateSmallSwordTarget(playerCoord, hoveredCoord, out _))
+            if (validator.ValidateSmallSwordTarget(playerCoord, hoveredCoord, skillData, out _))
             {
                 GridTileView currentTile = gridManager.GetTileView(hoveredCoord);
                 if (currentTile != null)
@@ -80,9 +96,6 @@ public class SkillRangeVisualizer : MonoBehaviour
         lastHoveredTarget = hoveredCoord;
     }
 
-    /// <summary>
-    /// Membersihkan seluruh warna highlight jangkauan dan target.
-    /// </summary>
     public void ClearHighlight()
     {
         if (gridManager == null) return;

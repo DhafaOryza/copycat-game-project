@@ -11,7 +11,10 @@ public class SkillTargetValidator : MonoBehaviour
         if (occupancyManager == null) occupancyManager = FindFirstObjectByType<OccupancyManager>();
     }
 
-    public bool ValidateSmallSwordTarget(GridCoordinate playerCoord, GridCoordinate targetCoord, out EnemyBaseEntity validEnemy)
+    /// <summary>
+    /// Memvalidasi target berdasarkan arah cardinal dan nilai dinamis Range dari StatsData.
+    /// </summary>
+    public bool ValidateSmallSwordTarget(GridCoordinate playerCoord, GridCoordinate targetCoord, SkillCardDataSO skillData, out EnemyBaseEntity validEnemy)
     {
         validEnemy = null;
 
@@ -23,19 +26,24 @@ public class SkillTargetValidator : MonoBehaviour
 
         if (!gridManager.IsInsideGrid(targetCoord)) return false;
 
+        // Ambil nilai Range dari StatsData
+        int range = GetSkillRange(skillData);
+
         int dx = targetCoord.X - playerCoord.X;
         int dy = targetCoord.Y - playerCoord.Y;
 
         int absX = Mathf.Abs(dx);
         int absY = Mathf.Abs(dy);
 
-        // Hanya 4 arah cardinal (Atas, Bawah, Kiri, Kanan) jarak tepat 1
-        bool isCardinalAdjacent = (absX + absY == 1);
-        if (!isCardinalAdjacent)
-        {
-            return false;
-        }
+        // 1. Harus berada di salah satu garis lurus cardinal (bukan petak sendiri dan bukan diagonal)
+        bool isCardinal = (absX == 0 && absY > 0) || (absY == 0 && absX > 0);
+        if (!isCardinal) return false;
 
+        // 2. Jarak tidak boleh melebihi Range
+        int distance = Mathf.Max(absX, absY);
+        if (distance > range) return false;
+
+        // 3. Harus terdapat Enemy yang masih hidup pada petak tersebut
         BaseEntity entityAtTarget = occupancyManager.GetEntityAt(targetCoord);
         if (entityAtTarget is EnemyBaseEntity enemy && !enemy.IsDead)
         {
@@ -44,5 +52,23 @@ public class SkillTargetValidator : MonoBehaviour
         }
 
         return false;
+    }
+
+    public int GetSkillRange(SkillCardDataSO skillData)
+    {
+        if (skillData == null || skillData.StatsData == null)
+        {
+            Debug.LogWarning("[SkillTargetValidator] StatsData tidak ditemukan! Menggunakan default Range 1.");
+            return 1;
+        }
+
+        float rangeVal = skillData.StatsData.GetStatValue("Range", -1f);
+        if (rangeVal <= 0f)
+        {
+            Debug.LogWarning($"[SkillTargetValidator] Stat 'Range' tidak ditemukan pada {skillData.SkillName}! Menggunakan default Range 1.");
+            return 1;
+        }
+
+        return Mathf.RoundToInt(rangeVal);
     }
 }

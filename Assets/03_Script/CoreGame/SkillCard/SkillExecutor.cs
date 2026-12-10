@@ -34,10 +34,10 @@ public class SkillExecutor : MonoBehaviour
             return false;
         }
 
-        // 2. Validasi Target
-        if (!validator.ValidateSmallSwordTarget(playerMovement.CurrentCoordinate, targetCoord, out EnemyBaseEntity enemy))
+        // 2. Validasi Target dengan Range Dinamis
+        if (!validator.ValidateSmallSwordTarget(playerMovement.CurrentCoordinate, targetCoord, skillData, out EnemyBaseEntity enemy))
         {
-            Debug.LogWarning($"<color=yellow>[SkillExecutor]</color> Target di {targetCoord} tidak valid untuk Small Sword (bukan Enemy cardinal adjacent).");
+            Debug.LogWarning($"<color=yellow>[SkillExecutor]</color> Target di {targetCoord} tidak valid untuk Small Sword (di luar Range atau bukan Enemy cardinal).");
             return false;
         }
 

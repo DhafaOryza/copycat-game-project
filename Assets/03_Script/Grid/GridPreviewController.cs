@@ -138,7 +138,7 @@ public class GridPreviewController : MonoBehaviour
         // Update hover visual (Merah jika di atas Enemy yang valid, Biru jika tidak)
         if (skillVisualizer != null && playerMovement != null)
         {
-            skillVisualizer.UpdateHoverTarget(playerMovement.CurrentCoordinate, hoveredCoord, skillValidator);
+            skillVisualizer.UpdateHoverTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, skillValidator);
         }
 
         // KLIK KIRI: Eksekusi skill jika kursor berada di atas target valid
@@ -151,7 +151,7 @@ public class GridPreviewController : MonoBehaviour
             if (!gridManager.IsInsideGrid(hoveredCoord)) return;
 
             // Validasi target
-            if (skillValidator != null && skillValidator.ValidateSmallSwordTarget(playerMovement.CurrentCoordinate, hoveredCoord, out _))
+            if (skillValidator != null && skillValidator.ValidateSmallSwordTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, out _))
             {
                 bool success = skillExecutor.TryExecuteSmallSword(selectedSkillData, hoveredCoord);
                 if (success)
