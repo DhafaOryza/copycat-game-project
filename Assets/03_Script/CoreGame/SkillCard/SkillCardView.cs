@@ -20,6 +20,8 @@ public class SkillCardView : MonoBehaviour
 
     public void Setup(SkillCardDataSO data)
     {
+        CurrentData = data;
+
         if (manaCostText != null)
             manaCostText.text = $"{data.ManaCost}x";
 

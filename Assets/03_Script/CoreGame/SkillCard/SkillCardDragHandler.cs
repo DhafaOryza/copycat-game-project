@@ -100,4 +100,19 @@ public class SkillCardDragHandler : MonoBehaviour, IBeginDragHandler, IDragHandl
             executor.TryExecuteSmallSword(cardView.CurrentData, targetCoord);
         }
     }
+
+    private void OnDisable()
+    {
+        // Safety: pastikan highlight tidak tertinggal jika drag terinterupsi.
+        if (visualizer != null)
+        {
+            visualizer.ClearHighlight();
+        }
+
+        if (canvasGroup != null)
+        {
+            canvasGroup.blocksRaycasts = true;
+            canvasGroup.alpha = 1f;
+        }
+    }
 }

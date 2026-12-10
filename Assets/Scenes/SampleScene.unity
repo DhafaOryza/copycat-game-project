@@ -1074,7 +1074,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillRangeVisualizer
   gridManager: {fileID: 151397067}
-  validTargetColor: {r: 0, g: 1, b: 0, a: 1}
+  validTargetColor: {r: 0.390566, g: 0.6692867, b: 1, a: 1}
 --- !u!1 &1742097712
 GameObject:
   m_ObjectHideFlags: 0
