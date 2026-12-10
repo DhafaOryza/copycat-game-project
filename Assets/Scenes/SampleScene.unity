@@ -412,6 +412,9 @@ MonoBehaviour:
   occupancyManager: {fileID: 770742757}
   playerMovement: {fileID: 8596747761114893922}
   visionPreview: {fileID: 839132625}
+  skillVisualizer: {fileID: 1517237798}
+  skillValidator: {fileID: 1450605305}
+  skillExecutor: {fileID: 825804000}
 --- !u!1 &690566919
 GameObject:
   m_ObjectHideFlags: 0
@@ -1074,6 +1077,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillRangeVisualizer
   gridManager: {fileID: 151397067}
+  rangeColor: {r: 0.2, g: 0.5, b: 1, a: 0.7}
   validTargetColor: {r: 0.390566, g: 0.6692867, b: 1, a: 1}
 --- !u!1 &1742097712
 GameObject:

@@ -401,7 +401,6 @@ GameObject:
   - component: {fileID: 2770806385383336682}
   - component: {fileID: 8269696385451718048}
   - component: {fileID: 3539715148575509909}
-  - component: {fileID: 6798739892137389333}
   m_Layer: 5
   m_Name: SkillCard
   m_TagString: Untagged
@@ -457,6 +456,7 @@ MonoBehaviour:
   statsContainer: {fileID: 3402611813524086701}
   statEntryPrefab: {fileID: 1222464841285700926, guid: bb36498004f56b44b947a2f9275d51b4, type: 3}
   placeholderSprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  selectedScale: 1.15
 --- !u!225 &3539715148575509909
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -469,15 +469,3 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!114 &6798739892137389333
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8584854482343003210}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a27af1cebe09e5d4ca2f62a7890a3657, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SkillCardDragHandler
