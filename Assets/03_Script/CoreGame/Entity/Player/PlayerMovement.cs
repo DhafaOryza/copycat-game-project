@@ -35,29 +35,14 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnEnable()
     {
-        if (playerEntity != null)
-        {
-            playerEntity.OnEntityDied += HandlePlayerDied;
-        }
-
-        if (turnManager != null)
-        {
-            turnManager.OnTurnStateChanged += HandleTurnStateChanged;
-        }
+        if (playerEntity != null) playerEntity.OnEntityDied += HandlePlayerDied;
+        if (turnManager != null) turnManager.OnTurnStateChanged += HandleTurnStateChanged;
     }
 
     private void OnDisable()
     {
-        if (playerEntity != null)
-        {
-            playerEntity.OnEntityDied -= HandlePlayerDied;
-        }
-
-        if (turnManager != null)
-        {
-            turnManager.OnTurnStateChanged -= HandleTurnStateChanged;
-        }
-
+        if (playerEntity != null) playerEntity.OnEntityDied -= HandlePlayerDied;
+        if (turnManager != null) turnManager.OnTurnStateChanged -= HandleTurnStateChanged;
         ClearHover();
     }
 
@@ -161,9 +146,7 @@ public class PlayerMovement : MonoBehaviour
 
     public bool TryMoveTo(GridCoordinate destination)
     {
-        // Kunci pergerakan jika bukan giliran Player
         if (turnManager != null && !turnManager.IsPlayerTurn) return false;
-
         if (!IsValidDestination(destination)) return false;
 
         GridCoordinate previous = CurrentCoordinate;
@@ -179,7 +162,27 @@ public class PlayerMovement : MonoBehaviour
         }
 
         ClearHover();
+
+        // Notifikasi visual/facing
         OnPlayerMoved?.Invoke(previous, CurrentCoordinate);
+
+        // Commit general Player Action untuk TurnManager
+        PlayerActionSystem.CommitAction(PlayerActionType.Move, true, CurrentCoordinate);
+        return true;
+    }
+
+    /// <summary>
+    /// Menjalankan Wait Action (diam 1 giliran).
+    /// </summary>
+    public bool ExecuteWait()
+    {
+        if (turnManager != null && !turnManager.IsPlayerTurn) return false;
+
+        Debug.Log("<color=yellow>[PlayerMovement]</color> Player memilih WAIT (diam di tempat).");
+        ClearHover();
+
+        // Wait menghabiskan turn tanpa mengubah posisi atau mana
+        PlayerActionSystem.CommitAction(PlayerActionType.Wait, true, CurrentCoordinate);
         return true;
     }
 

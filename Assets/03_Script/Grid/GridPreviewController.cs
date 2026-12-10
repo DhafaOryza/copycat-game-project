@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public enum GridPreviewMode
 {
@@ -30,6 +31,7 @@ public class GridPreviewController : MonoBehaviour
 
     private void Update()
     {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         HandleInput();
     }
 
@@ -52,14 +54,16 @@ public class GridPreviewController : MonoBehaviour
 
         if (clickedEntity is PlayerBaseEntity player)
         {
-            SetMode(GridPreviewMode.PlayerMovement, player);
+            if (currentMode == GridPreviewMode.EntityVision)
+                SetMode(GridPreviewMode.PlayerMovement, player);
+            else if (currentMode == GridPreviewMode.PlayerMovement)
+                playerMovement.ExecuteWait();
+
             return;
         }
 
         if (currentMode == GridPreviewMode.PlayerMovement && clickedEntity == null)
-        {
             playerMovement.TryMoveTo(clickedCoord);
-        }
     }
 
     public void SetMode(GridPreviewMode newMode, BaseEntity targetEntity)
@@ -85,7 +89,7 @@ public class GridPreviewController : MonoBehaviour
                         visionPreview.ShowVision(ai.CurrentCoordinate, enemy.EnemyData.VisionRange);
                     }
                 }
-                break;
+            break;
         }
     }
 }

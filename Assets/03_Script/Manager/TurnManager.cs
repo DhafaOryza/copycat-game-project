@@ -3,13 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum TurnState
-{
-    PlayerTurn,
-    EnemyTurn,
-    GameOver
-}
-
 public class TurnManager : MonoBehaviour
 {
     [Header("Dependencies")]
@@ -20,7 +13,6 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private List<EnemyAIController> enemies = new List<EnemyAIController>();
 
     [Header("Turn Timing")]
-    [Tooltip("Jeda waktu antar aksi musuh agar terlihat teratur dan tidak instan.")]
     [Min(0f)]
     [SerializeField] private float delayBetweenEnemies = 0.15f;
 
@@ -39,10 +31,7 @@ public class TurnManager : MonoBehaviour
 
     private void OnEnable()
     {
-        if (playerMovement != null)
-        {
-            playerMovement.OnPlayerMoved += HandlePlayerMoved;
-        }
+        PlayerActionSystem.OnActionCommitted += HandlePlayerActionCommitted;
 
         if (playerEntity != null)
         {
@@ -52,10 +41,7 @@ public class TurnManager : MonoBehaviour
 
     private void OnDisable()
     {
-        if (playerMovement != null)
-        {
-            playerMovement.OnPlayerMoved -= HandlePlayerMoved;
-        }
+        PlayerActionSystem.OnActionCommitted -= HandlePlayerActionCommitted;
 
         if (playerEntity != null)
         {
@@ -74,9 +60,15 @@ public class TurnManager : MonoBehaviour
         SetState(TurnState.PlayerTurn);
     }
 
-    private void HandlePlayerMoved(GridCoordinate previousCoord, GridCoordinate newCoord)
+    private void HandlePlayerActionCommitted(PlayerActionData actionData)
     {
         if (CurrentState != TurnState.PlayerTurn) return;
+
+        // Hanya jalankan Enemy Turn jika action dikonfigurasi untuk memicu turn
+        if (!actionData.TriggerTurn)
+        {
+            return;
+        }
 
         if (playerEntity != null && playerEntity.IsDead)
         {
@@ -85,7 +77,7 @@ public class TurnManager : MonoBehaviour
         }
 
         SetState(TurnState.EnemyTurn);
-        enemyTurnCoroutine = StartCoroutine(ExecuteEnemyTurnsCoroutine(newCoord));
+        enemyTurnCoroutine = StartCoroutine(ExecuteEnemyTurnsCoroutine(actionData.Coordinate));
     }
 
     private IEnumerator ExecuteEnemyTurnsCoroutine(GridCoordinate playerCoordinate)
@@ -94,16 +86,13 @@ public class TurnManager : MonoBehaviour
         {
             EnemyAIController enemy = enemies[i];
 
-            if (enemy == null) continue;
-            if (!enemy.gameObject.activeInHierarchy) continue;
+            if (enemy == null || !enemy.gameObject.activeInHierarchy) continue;
 
             EnemyBaseEntity enemyBase = enemy.GetComponent<EnemyBaseEntity>();
             if (enemyBase != null && enemyBase.IsDead) continue;
 
-            // Eksekusi TEPAT SATU aksi untuk musuh ini (Move / Turn / Attack)
             enemy.TakeTurn(playerCoordinate, playerEntity);
 
-            // Jika Player mati akibat serangan musuh ini, hentikan Enemy berikutnya segera!
             if (playerEntity != null && playerEntity.IsDead)
             {
                 SetState(TurnState.GameOver);

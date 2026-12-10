@@ -10,6 +10,7 @@ public class PlayerBaseEntity : BaseEntity
     public int MaxMana => maxMana;
 
     public PlayerEntityDataSO PlayerData => EntityData as PlayerEntityDataSO;
+
     public event Action<int, int> OnManaChanged;
 
     protected override void Initialize()
@@ -19,10 +20,7 @@ public class PlayerBaseEntity : BaseEntity
 
         if (PlayerData == null)
         {
-            Debug.LogError(
-                $"{name}: Entity Data yang dipasang bukan bertipe PlayerEntityDataSO!",
-                this
-            );
+            Debug.LogError($"{name}: Entity Data bukan bertipe PlayerEntityDataSO!", this);
             enabled = false;
             return;
         }
@@ -33,7 +31,11 @@ public class PlayerBaseEntity : BaseEntity
         OnManaChanged?.Invoke(currentMana, maxMana);
     }
 
-    public bool HasEnoughMana(int amount) => currentMana >= amount;
+    public bool HasEnoughMana(int amount)
+    {
+        return currentMana >= amount;
+    }
+
     public bool ConsumeMana(int amount)
     {
         if (!HasEnoughMana(amount)) return false;
