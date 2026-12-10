@@ -170,7 +170,7 @@ public class EnemyAIController : MonoBehaviour
         EntityVisualFacing.Direction newFacing = visualFacing.GetDirectionToTarget(dx, dy);
         visualFacing.SetFacing(newFacing);
 
-        Debug.Log($"<color=yellow>[EnemyTurn]</color> {enemyEntity.EntityData.EntityName} memilih TURN menghadap {newFacing}.", this);
+        // Debug.Log($"<color=yellow>[EnemyTurn]</color> {enemyEntity.EntityData.EntityName} memilih TURN menghadap {newFacing}.", this);
     }
 
     private void ExecuteChasing(GridCoordinate target)
@@ -179,12 +179,12 @@ public class EnemyAIController : MonoBehaviour
 
         if (gridManager.IsInsideGrid(nextStep) && !occupancyManager.IsTileOccupied(nextStep))
         {
-            Debug.Log($"<color=cyan>[EnemyMove]</color> {enemyEntity.EntityData.EntityName} memilih MOVE ke {nextStep}.", this);
+            // Debug.Log($"<color=cyan>[EnemyMove]</color> {enemyEntity.EntityData.EntityName} memilih MOVE ke {nextStep}.", this);
             MoveTo(nextStep);
         }
         else
         {
-            Debug.Log($"[EnemyTurn] {enemyEntity.EntityData.EntityName} terhalang dan tidak dapat melangkah.", this);
+            // Debug.Log($"[EnemyTurn] {enemyEntity.EntityData.EntityName} terhalang dan tidak dapat melangkah.", this);
         }
     }
 
@@ -205,7 +205,7 @@ public class EnemyAIController : MonoBehaviour
         if (validMoves.Count > 0)
         {
             GridCoordinate chosen = validMoves[Random.Range(0, validMoves.Count)];
-            Debug.Log($"[EnemyWander] {enemyEntity.EntityData.EntityName} memilih WANDER ke {chosen}.", this);
+            // Debug.Log($"[EnemyWander] {enemyEntity.EntityData.EntityName} memilih WANDER ke {chosen}.", this);
             MoveTo(chosen);
         }
     }

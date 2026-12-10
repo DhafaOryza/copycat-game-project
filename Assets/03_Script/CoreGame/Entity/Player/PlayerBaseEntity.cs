@@ -33,12 +33,13 @@ public class PlayerBaseEntity : BaseEntity
         OnManaChanged?.Invoke(currentMana, maxMana);
     }
 
-    /// <summary>
-    /// Placeholder untuk eksekusi skill.
-    /// Nantinya akan menerima parameter SkillSO dan membaca biaya mana dari skill tersebut.
-    /// </summary>
-    public virtual bool TryUseSkill()
+    public bool HasEnoughMana(int amount) => currentMana >= amount;
+    public bool ConsumeMana(int amount)
     {
-        return false;
+        if (!HasEnoughMana(amount)) return false;
+
+        currentMana -= amount;
+        OnManaChanged?.Invoke(currentMana, maxMana);
+        return true;
     }
 }
