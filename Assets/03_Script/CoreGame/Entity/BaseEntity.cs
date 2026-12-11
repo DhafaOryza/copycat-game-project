@@ -82,4 +82,12 @@ public abstract class BaseEntity : MonoBehaviour
 
         OnEntityDied?.Invoke(this);
     }
+
+    public virtual void RestoreFullHealth()
+    {
+        if (isDead) return;
+
+        currentHealth = maxHealth;
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
 }

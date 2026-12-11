@@ -150,4 +150,6 @@ public class TurnManager : MonoBehaviour
             enemies.Remove(enemy);
         }
     }
+
+    public void ClearAllEnemies() => enemies.Clear();
 }

@@ -77,13 +77,6 @@ public class EnemyAIController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Mengevaluasi kondisi dan mengeksekusi TEPAT SATU aksi per giliran:
-    /// - Attack: jika adjacent dan menghadap Player.
-    /// - Turn: jika adjacent tetapi belum menghadap Player.
-    /// - Move: jika Player dalam vision tetapi belum adjacent.
-    /// - Wander: jika Player di luar vision.
-    /// </summary>
     public void TakeTurn(GridCoordinate playerCoordinate, PlayerBaseEntity playerTarget)
     {
         // 1. Validasi kondisi hidup musuh
@@ -130,6 +123,12 @@ public class EnemyAIController : MonoBehaviour
 
         // AKSI: MOVE (Mendekati Player jika belum dalam jarak serang)
         ExecuteChasing(playerCoordinate);
+    }
+
+    public void SetupSpawn(GridCoordinate spawnCoord)
+    {
+        startingCoordinate = spawnCoord;
+        CurrentCoordinate = spawnCoord;
     }
 
     public bool IsInVision(GridCoordinate target)

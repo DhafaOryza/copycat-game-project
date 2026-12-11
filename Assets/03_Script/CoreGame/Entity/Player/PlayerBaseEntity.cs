@@ -1,4 +1,5 @@
 using System;
+using MCPForUnity.Editor.Tools.Animation;
 using UnityEngine;
 
 public class PlayerBaseEntity : BaseEntity
@@ -52,5 +53,13 @@ public class PlayerBaseEntity : BaseEntity
         currentMana = Mathf.Min(currentMana + amount, maxMana);
         OnManaChanged?.Invoke(currentMana, maxMana);
         return true;
+    }
+
+    public void RestoreFullMana()
+    {
+        if (IsDead) return;
+        
+        currentMana = maxMana;
+        OnManaChanged?.Invoke(currentMana, maxMana);
     }
 }

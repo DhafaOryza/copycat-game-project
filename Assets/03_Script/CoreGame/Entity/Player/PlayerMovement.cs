@@ -220,4 +220,16 @@ public class PlayerMovement : MonoBehaviour
         if (visualFacing != null)
             visualFacing.SetFacingFromMovement(moveDir);
     }
+
+    public void ResetToStartingPosition()
+    {
+        if (occupancyManager != null)
+            occupancyManager.MoveEntity(playerEntity, CurrentCoordinate, startingCoordinate);
+        
+        CurrentCoordinate = startingCoordinate;
+        SnapToCoordinate(CurrentCoordinate);
+
+        if (visualFacing != null)
+            visualFacing.SetFacing(EntityVisualFacing.Direction.Right);
+    }
 }
