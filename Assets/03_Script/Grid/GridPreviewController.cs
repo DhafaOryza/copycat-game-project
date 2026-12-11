@@ -28,6 +28,7 @@ public class GridPreviewController : MonoBehaviour
     private SkillCardDataSO selectedSkillData;
     private SkillCardView selectedSkillCardView;
     private List<GridCoordinate> currentDodgeDestinations = new List<GridCoordinate>();
+    private bool isExecutingSkillAction = false;
 
     public GridPreviewMode CurrentMode => currentMode;
 
@@ -54,7 +55,9 @@ public class GridPreviewController : MonoBehaviour
 
     private void Update()
     {
-        // 1. KLIK KANAN: Batalkan SkillExecute mode
+        if (isExecutingSkillAction) return;
+
+        // 1. KLIK KANAN: Batalkan SkillExecute
         if (Input.GetMouseButtonDown(1))
         {
             if (currentMode == GridPreviewMode.SkillExecute)
@@ -80,6 +83,8 @@ public class GridPreviewController : MonoBehaviour
 
     public void SelectSkillCard(SkillCardDataSO skillData, SkillCardView cardView)
     {
+        if (isExecutingSkillAction) return;
+
         if (currentMode == GridPreviewMode.SkillExecute && selectedSkillCardView == cardView)
         {
             CancelSkillExecute();
@@ -105,7 +110,7 @@ public class GridPreviewController : MonoBehaviour
 
     public void CancelSkillExecute()
     {
-        if (currentMode != GridPreviewMode.SkillExecute) return;
+        if (currentMode != GridPreviewMode.SkillExecute || isExecutingSkillAction) return;
 
         if (selectedSkillCardView != null)
         {
@@ -129,13 +134,10 @@ public class GridPreviewController : MonoBehaviour
         Vector3 mouseWorld = playerMovement.GetMouseWorldPosition();
         GridCoordinate hoveredCoord = gridManager.GetGridCoordinate(mouseWorld);
 
-        // A. SKILL MOVEMENT (DODGE)
+        // A. DODGE (MOVEMENT)
         if (selectedSkillData.SkillType == SkillType.Movement)
         {
-            if (skillVisualizer != null)
-            {
-                skillVisualizer.UpdateHoverDodge(hoveredCoord, currentDodgeDestinations);
-            }
+            if (skillVisualizer != null) skillVisualizer.UpdateHoverDodge(hoveredCoord, currentDodgeDestinations);
 
             if (Input.GetMouseButtonDown(0))
             {
@@ -149,31 +151,48 @@ public class GridPreviewController : MonoBehaviour
                 }
             }
         }
-        // B. SKILL UTILITY (REGEN MANA)
+        // B. UTILITY (REGEN MANA)
         else if (selectedSkillData.SkillType == SkillType.Utility)
         {
-            // Utility tidak menggunakan visualizer jangkauan musuh
             if (Input.GetMouseButtonDown(0))
             {
                 if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
                 if (!gridManager.IsInsideGrid(hoveredCoord)) return;
 
-                // Target RegenMana adalah tile Player sendiri
                 if (hoveredCoord == playerMovement.CurrentCoordinate)
                 {
                     bool success = skillExecutor.TryExecuteRegenMana(selectedSkillData);
-                    if (success)
-                    {
-                        FinishSkillExecution();
-                    }
-                }
-                else
-                {
-                    Debug.Log("<color=yellow>[Skill]</color> Target tidak valid. Klik tile Player untuk menggunakan RegenMana.");
+                    if (success) FinishSkillExecution();
                 }
             }
         }
-        // C. SKILL SERANGAN (SMALL SWORD)
+        // C. LONGRANGE (8 ARAH & PROJECTILE)
+        else if (selectedSkillData.SkillType == SkillType.RangedAttack)
+        {
+            if (skillVisualizer != null && playerMovement != null)
+            {
+                skillVisualizer.UpdateHoverLongRange(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, skillValidator);
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+                if (!gridManager.IsInsideGrid(hoveredCoord)) return;
+
+                if (skillValidator != null && skillValidator.ValidateRangedAttackTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, out _))
+                {
+                    isExecutingSkillAction = true;
+                    if (skillVisualizer != null) skillVisualizer.ClearHighlight();
+
+                    skillExecutor.TryExecuteLongRange(selectedSkillData, hoveredCoord, () =>
+                    {
+                        isExecutingSkillAction = false;
+                        FinishSkillExecution();
+                    });
+                }
+            }
+        }
+        // D. MELEE ATTACK (SMALL SWORD)
         else
         {
             if (skillVisualizer != null && playerMovement != null)
@@ -272,7 +291,6 @@ public class GridPreviewController : MonoBehaviour
             case GridPreviewMode.SkillExecute:
                 if (selectedSkillData != null && playerMovement != null)
                 {
-                    // Pilih tampilan preview berdasarkan tipe skill
                     if (selectedSkillData.SkillType == SkillType.Movement)
                     {
                         int range = 1;
@@ -291,6 +309,10 @@ public class GridPreviewController : MonoBehaviour
                     else if (selectedSkillData.SkillType == SkillType.Utility)
                     {
                         if (skillVisualizer != null) skillVisualizer.ClearHighlight();
+                    }
+                    else if (selectedSkillData.SkillType == SkillType.RangedAttack)
+                    {
+                        skillVisualizer.ShowLongRange(playerMovement.CurrentCoordinate, selectedSkillData);
                     }
                     else
                     {

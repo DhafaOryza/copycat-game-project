@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 1405438244578646724}
   - component: {fileID: 72141931921169299}
   - component: {fileID: 7709361038167629157}
+  - component: {fileID: 7584107534008540894}
+  - component: {fileID: 5186748031769496529}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -51,6 +53,7 @@ MonoBehaviour:
   occupancyManager: {fileID: 0}
   playerEntity: {fileID: 72141931921169299}
   visualFacing: {fileID: 7709361038167629157}
+  turnManager: {fileID: 0}
   targetCamera: {fileID: 0}
   startingCoordinate:
     x: 0
@@ -85,6 +88,68 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityVisualFacing
   visualRoot: {fileID: 5636838488142066410}
+--- !u!61 &7584107534008540894
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2666619317967429249}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 1}
+  m_EdgeRadius: 0
+--- !u!114 &5186748031769496529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2666619317967429249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11dc2c9c2eddd55489f79fbbb7c13e1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EntityHitFeedback
+  entity: {fileID: 72141931921169299}
+  spriteRenderer: {fileID: 2506514478723001442}
+  flickerColor: {r: 0, g: 0, b: 0, a: 1}
+  duration: 0.12
 --- !u!1 &3373549733300455697
 GameObject:
   m_ObjectHideFlags: 0

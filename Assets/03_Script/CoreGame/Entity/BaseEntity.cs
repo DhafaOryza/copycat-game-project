@@ -19,6 +19,7 @@ public abstract class BaseEntity : MonoBehaviour
     public bool IsDead => isDead;
     public event Action<float, float> OnHealthChanged;
     public event Action<BaseEntity> OnEntityDied;
+    public event Action<float> OnDamageTaken;
 
     protected virtual void Awake()
     {
@@ -57,6 +58,7 @@ public abstract class BaseEntity : MonoBehaviour
         );
 
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        OnDamageTaken?.Invoke(damage);
 
         Debug.Log(
             $"{entityData.EntityName} received {damage} damage. " +

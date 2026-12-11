@@ -382,7 +382,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 256424181}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -431,6 +431,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: edaa70caf1286a547b3be3ea3f48f579, type: 2}
   - {fileID: 11400000, guid: 69f5bc9dda65acc4584f1d31477b9db4, type: 2}
   - {fileID: 11400000, guid: 91ecd240aaaae574d923963a9375b998, type: 2}
+  - {fileID: 11400000, guid: 276ece2adaff18244b33864bd6bfb670, type: 2}
 --- !u!1 &427959784
 GameObject:
   m_ObjectHideFlags: 0
@@ -544,7 +545,7 @@ MonoBehaviour:
   skillVisualizer: {fileID: 1517237798}
   skillValidator: {fileID: 1450605305}
   skillExecutor: {fileID: 825804000}
-  dodgeCalculator: {fileID: 0}
+  dodgeCalculator: {fileID: 1586542733}
 --- !u!1 &690566919
 GameObject:
   m_ObjectHideFlags: 0
@@ -739,8 +740,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkillExecutor
   playerEntity: {fileID: 5867175769558820960}
   playerMovement: {fileID: 8596747761114893922}
-  occupancyManager: {fileID: 0}
+  occupancyManager: {fileID: 770742757}
+  gridManager: {fileID: 151397067}
   validator: {fileID: 1450605305}
+  projectilePrefab: {fileID: -4855228942710851977, guid: 13b3a3463a2306243bc7266ec006c45f, type: 3}
 --- !u!1 &839132624
 GameObject:
   m_ObjectHideFlags: 0
@@ -931,63 +934,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3700146140709665373, guid: 04bf5c525ab408349ac0d832a9f02751, type: 3}
   m_PrefabInstance: {fileID: 8685176991322770783}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1136349701}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f700581ebe42b10498cf98fa23126218, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAIController
---- !u!1 &1136349701 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2245310675754616393, guid: 04bf5c525ab408349ac0d832a9f02751, type: 3}
-  m_PrefabInstance: {fileID: 8685176991322770783}
-  m_PrefabAsset: {fileID: 0}
---- !u!61 &1136349705
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1136349701}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
-  m_EdgeRadius: 0
 --- !u!1 &1153769314
 GameObject:
   m_ObjectHideFlags: 0
@@ -1037,11 +989,6 @@ MonoBehaviour:
   enemies:
   - {fileID: 1012475069}
   delayBetweenEnemies: 0.15
---- !u!1 &1186323764 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2666619317967429249, guid: 183486bcdac4b7b4c91c09e383251794, type: 3}
-  m_PrefabInstance: {fileID: 3933667162664713058}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1323505788
 GameObject:
   m_ObjectHideFlags: 0
@@ -1349,6 +1296,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillRangeVisualizer
   gridManager: {fileID: 151397067}
+  occupancyManager: {fileID: 770742757}
   rangeColor: {r: 0.018504757, g: 0.09829923, b: 0.4264151, a: 0.7}
   validAttackColor: {r: 1, g: 0, b: 0, a: 1}
   validDodgeColor: {r: 0, g: 1, b: 0, a: 1}
@@ -1791,17 +1739,14 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2666619317967429249, guid: 183486bcdac4b7b4c91c09e383251794, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8596747761114893925}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 183486bcdac4b7b4c91c09e383251794, type: 3}
 --- !u!114 &5867175769558820960 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 72141931921169299, guid: 183486bcdac4b7b4c91c09e383251794, type: 3}
   m_PrefabInstance: {fileID: 3933667162664713058}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1186323764}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 005b6bb0ff332094295c39f98accc03c, type: 3}
@@ -1812,58 +1757,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1405438244578646724, guid: 183486bcdac4b7b4c91c09e383251794, type: 3}
   m_PrefabInstance: {fileID: 3933667162664713058}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1186323764}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 031f1bd3814e28b41bbcda9fbbffb548, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
---- !u!61 &8596747761114893925
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1186323764}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
-  m_EdgeRadius: 0
 --- !u!1001 &8685176991322770783
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1927,10 +1826,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2245310675754616393, guid: 04bf5c525ab408349ac0d832a9f02751, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1136349705}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 04bf5c525ab408349ac0d832a9f02751, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
