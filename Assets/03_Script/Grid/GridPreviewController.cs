@@ -181,14 +181,22 @@ public class GridPreviewController : MonoBehaviour
 
                 if (skillValidator != null && skillValidator.ValidateRangedAttackTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, out _))
                 {
-                    isExecutingSkillAction = true;
-                    if (skillVisualizer != null) skillVisualizer.ClearHighlight();
-
-                    skillExecutor.TryExecuteLongRange(selectedSkillData, hoveredCoord, () =>
+                    bool started = skillExecutor.TryExecuteLongRange(selectedSkillData, hoveredCoord, () =>
                     {
                         isExecutingSkillAction = false;
                         FinishSkillExecution();
                     });
+
+                    if (started)
+                    {
+                        isExecutingSkillAction = true;
+                        if (skillVisualizer != null) skillVisualizer.ClearHighlight();
+                    }
+                    else
+                    {
+                        // Gagal mulai (mis. mana habis / target/dependensi tidak valid): jangan lock mode, fallback.
+                        CancelSkillExecute();
+                    }
                 }
             }
         }

@@ -1344,8 +1344,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TurnManager
   playerMovement: {fileID: 8596747761114893922}
   playerEntity: {fileID: 5867175769558820960}
-  enemies:
-  - {fileID: 0}
+  enemies: []
   delayBetweenEnemies: 0.15
 --- !u!1 &1203653319
 GameObject:
