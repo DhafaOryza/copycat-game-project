@@ -34,10 +34,15 @@ public class EnemyAIController : MonoBehaviour
     {
         if (enemyEntity == null) enemyEntity = GetComponent<EnemyBaseEntity>();
         if (visualFacing == null) visualFacing = GetComponent<EntityVisualFacing>();
+        if (gridManager == null) gridManager = FindFirstObjectByType<GridManager>();
+        if (occupancyManager == null) occupancyManager = FindFirstObjectByType<OccupancyManager>();
     }
 
     private void Start()
     {
+        if (gridManager == null) gridManager = FindFirstObjectByType<GridManager>();
+        if (occupancyManager == null) occupancyManager = FindFirstObjectByType<OccupancyManager>();
+
         if (gridManager == null || occupancyManager == null || enemyEntity == null)
         {
             Debug.LogError($"{name}: Dependensi EnemyAIController belum lengkap!", this);
@@ -79,13 +84,9 @@ public class EnemyAIController : MonoBehaviour
 
     public void TakeTurn(GridCoordinate playerCoordinate, PlayerBaseEntity playerTarget)
     {
-        // 1. Validasi kondisi hidup musuh
         if (enemyEntity == null || enemyEntity.IsDead) return;
-
-        // 2. Validasi kondisi hidup Player
         if (playerTarget != null && playerTarget.IsDead) return;
 
-        // 3. Evaluasi Vision
         bool playerInVision = IsInVision(playerCoordinate);
 
         if (!playerInVision)
@@ -101,27 +102,22 @@ public class EnemyAIController : MonoBehaviour
         int dy = playerCoordinate.Y - CurrentCoordinate.Y;
         int chebyshevDist = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy));
 
-        // Syarat Jarak Serang: 1 petak (Chebyshev == 1)
         bool isAdjacent = (chebyshevDist == 1);
 
         if (isAdjacent)
         {
-            // Periksa apakah arah hadap sudah sesuai
             if (IsFacingTarget(dx, dy))
             {
-                // AKSI: ATTACK (Menghabiskan seluruh aksi turn ini)
                 ExecuteAttack(playerTarget);
                 return;
             }
             else
             {
-                // AKSI: TURN (Hanya memutar visualRoot, tidak bergerak atau menyerang)
                 ExecuteTurn(dx, dy);
                 return;
             }
         }
 
-        // AKSI: MOVE (Mendekati Player jika belum dalam jarak serang)
         ExecuteChasing(playerCoordinate);
     }
 
@@ -155,10 +151,7 @@ public class EnemyAIController : MonoBehaviour
         if (target == null || target.IsDead) return;
 
         float damage = enemyEntity.EnemyData != null ? enemyEntity.EnemyData.AttackDamage : 10f;
-
         Debug.Log($"<color=orange>[EnemyAttack]</color> {enemyEntity.EntityData.EntityName} menyerang {target.EntityData.EntityName} sebesar {damage} DMG!", this);
-
-        // Berikan damage melalui sistem BaseEntity
         target.TakeDamage(damage);
     }
 
@@ -168,8 +161,6 @@ public class EnemyAIController : MonoBehaviour
 
         EntityVisualFacing.Direction newFacing = visualFacing.GetDirectionToTarget(dx, dy);
         visualFacing.SetFacing(newFacing);
-
-        // Debug.Log($"<color=yellow>[EnemyTurn]</color> {enemyEntity.EntityData.EntityName} memilih TURN menghadap {newFacing}.", this);
     }
 
     private void ExecuteChasing(GridCoordinate target)
@@ -178,12 +169,7 @@ public class EnemyAIController : MonoBehaviour
 
         if (gridManager.IsInsideGrid(nextStep) && !occupancyManager.IsTileOccupied(nextStep))
         {
-            // Debug.Log($"<color=cyan>[EnemyMove]</color> {enemyEntity.EntityData.EntityName} memilih MOVE ke {nextStep}.", this);
             MoveTo(nextStep);
-        }
-        else
-        {
-            // Debug.Log($"[EnemyTurn] {enemyEntity.EntityData.EntityName} terhalang dan tidak dapat melangkah.", this);
         }
     }
 
@@ -204,7 +190,6 @@ public class EnemyAIController : MonoBehaviour
         if (validMoves.Count > 0)
         {
             GridCoordinate chosen = validMoves[Random.Range(0, validMoves.Count)];
-            // Debug.Log($"[EnemyWander] {enemyEntity.EntityData.EntityName} memilih WANDER ke {chosen}.", this);
             MoveTo(chosen);
         }
     }
