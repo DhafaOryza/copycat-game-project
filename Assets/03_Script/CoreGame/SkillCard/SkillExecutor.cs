@@ -54,33 +54,64 @@ public class SkillExecutor : MonoBehaviour
     {
         if (skillData == null || playerEntity == null || playerMovement == null || occupancyManager == null)
             return false;
-
-        // 1. Cek Mana
         if (!playerEntity.HasEnoughMana(skillData.ManaCost))
         {
             Debug.LogWarning($"<color=red>[SkillExecutor]</color> Mana tidak mencukupi untuk Dodge! Butuh: {skillData.ManaCost}, Tersedia: {playerEntity.CurrentMana}");
             return false;
         }
-
-        // 2. Validasi tujuan masuk ke dalam daftar kalkulasi
         if (validDestinations == null || !validDestinations.Contains(destination))
         {
             Debug.LogWarning($"<color=yellow>[SkillExecutor]</color> Tujuan Dodge {destination} tidak valid!");
             return false;
         }
 
-        // 3. Konsumsi Mana
         playerEntity.ConsumeMana(skillData.ManaCost);
 
-        // 4. Pindahkan Occupancy dan Posisi Player
         GridCoordinate prevCoord = playerMovement.CurrentCoordinate;
         occupancyManager.MoveEntity(playerEntity, prevCoord, destination);
         playerMovement.TeleportTo(destination);
-
-        Debug.Log($"<color=green>[SkillExecutor]</color> Dodge BERHASIL! Dari {prevCoord} ke {destination}.");
-
-        // 5. Commit Action (Hormati konfigurasi TriggerTurn)
         PlayerActionSystem.CommitAction(PlayerActionType.Skill, skillData.TriggerTurn, destination);
+        return true;
+    }
+
+    /// <summary>
+    /// Mengeksekusi skill RegenMana pada Player.
+    /// Membaca nilai pemulihan dari stat "Mana" pada StatsData.
+    /// </summary>
+    public bool TryExecuteRegenMana(SkillCardDataSO skillData)
+    {
+        if (skillData == null || playerEntity == null || playerMovement == null)
+        {
+            return false;
+        }
+
+        if (playerEntity.CurrentMana >= playerEntity.MaxMana)
+        {
+            Debug.LogWarning("<color=yellow>[SkillExecutor]</color> Mana sudah penuh! RegenMana tidak dapat digunakan.");
+            return false;
+        }
+        int restoreAmount = 10;
+        if (skillData.StatsData != null)
+        {
+            float val = skillData.StatsData.GetStatValue("Mana", -1f);
+            if (val > 0f)
+            {
+                restoreAmount = Mathf.RoundToInt(val);
+            }
+            else
+            {
+                Debug.LogWarning($"[SkillExecutor] Stat 'Mana' tidak ditemukan pada {skillData.SkillName}. Default ke 10.");
+            }
+        }
+
+        bool restored = playerEntity.RestoreMana(restoreAmount);
+        if (!restored)
+        {
+            return false;
+        }
+
+        Debug.Log($"<color=green>[SkillExecutor]</color> RegenMana BERHASIL! Memulihkan +{restoreAmount} Mana. Sisa Mana: {playerEntity.CurrentMana}/{playerEntity.MaxMana}");
+        PlayerActionSystem.CommitAction(PlayerActionType.Skill, skillData.TriggerTurn, playerMovement.CurrentCoordinate);
         return true;
     }
 }

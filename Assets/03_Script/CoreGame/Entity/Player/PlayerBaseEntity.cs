@@ -44,4 +44,13 @@ public class PlayerBaseEntity : BaseEntity
         OnManaChanged?.Invoke(currentMana, maxMana);
         return true;
     }
+
+    public bool RestoreMana(int amount)
+    {
+        if (amount <= 0 || currentMana >= MaxMana) return false;
+
+        currentMana = Mathf.Min(currentMana + amount, maxMana);
+        OnManaChanged?.Invoke(currentMana, maxMana);
+        return true;
+    }
 }

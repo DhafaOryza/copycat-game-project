@@ -129,7 +129,7 @@ public class GridPreviewController : MonoBehaviour
         Vector3 mouseWorld = playerMovement.GetMouseWorldPosition();
         GridCoordinate hoveredCoord = gridManager.GetGridCoordinate(mouseWorld);
 
-        // A. JIKA SKILL BERTIPE MOVEMENT (DODGE)
+        // A. SKILL MOVEMENT (DODGE)
         if (selectedSkillData.SkillType == SkillType.Movement)
         {
             if (skillVisualizer != null)
@@ -139,22 +139,41 @@ public class GridPreviewController : MonoBehaviour
 
             if (Input.GetMouseButtonDown(0))
             {
-                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-                    return;
-
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
                 if (!gridManager.IsInsideGrid(hoveredCoord)) return;
 
                 if (currentDodgeDestinations.Contains(hoveredCoord))
                 {
                     bool success = skillExecutor.TryExecuteDodge(selectedSkillData, hoveredCoord, currentDodgeDestinations);
+                    if (success) FinishSkillExecution();
+                }
+            }
+        }
+        // B. SKILL UTILITY (REGEN MANA)
+        else if (selectedSkillData.SkillType == SkillType.Utility)
+        {
+            // Utility tidak menggunakan visualizer jangkauan musuh
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+                if (!gridManager.IsInsideGrid(hoveredCoord)) return;
+
+                // Target RegenMana adalah tile Player sendiri
+                if (hoveredCoord == playerMovement.CurrentCoordinate)
+                {
+                    bool success = skillExecutor.TryExecuteRegenMana(selectedSkillData);
                     if (success)
                     {
                         FinishSkillExecution();
                     }
                 }
+                else
+                {
+                    Debug.Log("<color=yellow>[Skill]</color> Target tidak valid. Klik tile Player untuk menggunakan RegenMana.");
+                }
             }
         }
-        // B. JIKA SKILL SERANGAN (SMALL SWORD)
+        // C. SKILL SERANGAN (SMALL SWORD)
         else
         {
             if (skillVisualizer != null && playerMovement != null)
@@ -164,18 +183,13 @@ public class GridPreviewController : MonoBehaviour
 
             if (Input.GetMouseButtonDown(0))
             {
-                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-                    return;
-
+                if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
                 if (!gridManager.IsInsideGrid(hoveredCoord)) return;
 
                 if (skillValidator != null && skillValidator.ValidateSmallSwordTarget(playerMovement.CurrentCoordinate, hoveredCoord, selectedSkillData, out _))
                 {
                     bool success = skillExecutor.TryExecuteSmallSword(selectedSkillData, hoveredCoord);
-                    if (success)
-                    {
-                        FinishSkillExecution();
-                    }
+                    if (success) FinishSkillExecution();
                 }
             }
         }
@@ -273,6 +287,10 @@ public class GridPreviewController : MonoBehaviour
                             currentDodgeDestinations = dodgeCalculator.CalculateDodgeDestinations(playerMovement.CurrentCoordinate, range);
                             skillVisualizer.ShowDodgeDestinations(currentDodgeDestinations);
                         }
+                    }
+                    else if (selectedSkillData.SkillType == SkillType.Utility)
+                    {
+                        if (skillVisualizer != null) skillVisualizer.ClearHighlight();
                     }
                     else
                     {

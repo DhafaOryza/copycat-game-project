@@ -17,5 +17,5 @@ MonoBehaviour:
     statValue: 1
     displaySuffix: 
   - statName: Damage
-    statValue: 25
+    statValue: 15
     displaySuffix: 
