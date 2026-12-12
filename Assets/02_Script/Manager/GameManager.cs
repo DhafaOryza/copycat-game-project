@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     [Header("Core Grid & Puzzle Managers")]
     [SerializeField] private PuzzleGridManager puzzleGridManager;
     [SerializeField] private PuzzleOccupancyManager puzzleOccupancyManager;
+    [SerializeField] private PuzzleObjectResetManager puzzleObjectResetManager;
     [SerializeField] private MoveCounter moveCounter;
 
     [Header("Player Management")]
@@ -19,7 +20,6 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        // Penanganan duplicate instance yang aman
         if (Instance != null && Instance != this)
         {
             Debug.LogWarning($"[GameManager] Instance ganda terdeteksi pada {gameObject.name}. Menghancurkan duplikat.");
@@ -34,6 +34,7 @@ public class GameManager : MonoBehaviour
 
     public PuzzleGridManager GridManager => puzzleGridManager;
     public PuzzleOccupancyManager OccupancyManager => puzzleOccupancyManager;
+    public PuzzleObjectResetManager ResetManager => puzzleObjectResetManager;
     public MoveCounter MoveCounter => moveCounter;
     public PlayerSpawnManager SpawnManager => playerSpawnManager;
     public PlayerRespawnController RespawnController => playerRespawnController;

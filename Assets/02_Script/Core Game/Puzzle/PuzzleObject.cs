@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Base class untuk semua objek interaktif di atas grid puzzle.
-/// Mengambil dependensi dari Inspector atau GameManager.Instance.
+/// Menyimpan Initial State Snapshot untuk keperluan full puzzle reset.
 /// </summary>
 public abstract class PuzzleObject : MonoBehaviour
 {
@@ -16,14 +16,19 @@ public abstract class PuzzleObject : MonoBehaviour
     protected Vector3Int currentCell;
     public Vector3Int CurrentCell => currentCell;
 
+    // Snapshot kondisi awal
+    protected Vector3Int initialCell;
+    protected Vector3 initialWorldPos;
+    protected bool initialActive;
+
+    public Vector3Int InitialCell => initialCell;
+
     protected virtual void Start()
     {
         InitializeGridPosition();
+        CaptureInitialState();
     }
 
-    /// <summary>
-    /// Menyelaraskan posisi awal objek ke tengah cell Tilemap dan mendaftarkannya ke OccupancyManager.
-    /// </summary>
     protected virtual void InitializeGridPosition()
     {
         EnsureDependencies();
@@ -34,12 +39,30 @@ public abstract class PuzzleObject : MonoBehaviour
             return;
         }
 
-        // Snap posisi GameObject ke tengah cell terdekat
         currentCell = gridManager.WorldToCell(transform.position);
         transform.position = gridManager.GetCellCenterWorld(currentCell);
 
-        // Daftarkan koordinat objek ke occupancy manager
         occupancyManager.Register(this, currentCell);
+    }
+
+    /// <summary>
+    /// Menyimpan data kondisi awal objek saat level pertama kali dimuat.
+    /// </summary>
+    protected virtual void CaptureInitialState()
+    {
+        initialCell = currentCell;
+        initialWorldPos = transform.position;
+        initialActive = gameObject.activeSelf;
+    }
+
+    /// <summary>
+    /// Mengembalikan objek ke kondisi awal yang telah dicatat pada snapshot.
+    /// </summary>
+    public virtual void ResetToInitialState()
+    {
+        gameObject.SetActive(initialActive);
+        transform.position = initialWorldPos;
+        currentCell = initialCell;
     }
 
     protected virtual void EnsureDependencies()
@@ -51,9 +74,5 @@ public abstract class PuzzleObject : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Dipanggil ketika Player mendorong atau berinteraksi ke arah objek ini.
-    /// Mengembalikan true jika aksi berhasil (mengonsumsi langkah), false jika ditolak.
-    /// </summary>
     public abstract InteractionResult TryInteract(Vector3Int direction);
 }

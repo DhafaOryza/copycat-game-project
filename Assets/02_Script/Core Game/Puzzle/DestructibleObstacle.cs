@@ -9,7 +9,12 @@ public class DestructibleObstacle : PuzzleObject
         if (occupancyManager != null)
             occupancyManager.Unregister(currentCell);
 
-        Destroy(gameObject);
+        gameObject.SetActive(false);
         return InteractionResult.Success;
+    }
+
+    public override void ResetToInitialState()
+    {
+        base.ResetToInitialState();
     }
 }

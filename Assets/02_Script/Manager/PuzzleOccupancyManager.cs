@@ -19,6 +19,14 @@ public class PuzzleOccupancyManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Membersihkan seluruh data occupancy (digunakan saat full puzzle reset).
+    /// </summary>
+    public void Clear()
+    {
+        occupiedCells.Clear();
+    }
+
     public bool Register(PuzzleObject obj, Vector3Int cell)
     {
         if (occupiedCells.ContainsKey(cell))
@@ -39,16 +47,13 @@ public class PuzzleOccupancyManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Memindahkan registrasi objek dari cell lama ke cell baru secara bersih dan atomik.
-    /// Menjamin tidak ada data occupancy lama yang tertinggal.
-    /// </summary>
     public void UpdatePosition(PuzzleObject obj, Vector3Int fromCell, Vector3Int toCell)
     {
         if (occupiedCells.TryGetValue(fromCell, out var currentObj) && currentObj == obj)
         {
             occupiedCells.Remove(fromCell);
         }
+
         List<Vector3Int> staleKeys = null;
         foreach (var kvp in occupiedCells)
         {

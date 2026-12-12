@@ -57,4 +57,11 @@ public class PushableObject : PuzzleObject
 
         isPushing = false;
     }
+
+    public override void ResetToInitialState()
+    {
+        StopAllCoroutines();
+        isPushing = false;
+        base.ResetToInitialState();
+    }
 }
