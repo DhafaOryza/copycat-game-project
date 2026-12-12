@@ -17,9 +17,12 @@ public class MoveCounterUI : MonoBehaviour
 
     private void Start()
     {
-        if (moveCounter == null) FindAnyObjectByType<MoveCounter>();
-        if (movesText == null) GetComponent<TextMeshProUGUI>();
-        if (moveCounter != null) UpdateText(moveCounter.RemainingMoves);
+        if (moveCounter == null) 
+            moveCounter = FindAnyObjectByType<MoveCounter>();
+        if (movesText == null)
+            movesText =  GetComponent<TextMeshProUGUI>();
+        if (moveCounter != null) 
+            UpdateText(moveCounter.RemainingMoves);
     }
 
     private void OnEnable()

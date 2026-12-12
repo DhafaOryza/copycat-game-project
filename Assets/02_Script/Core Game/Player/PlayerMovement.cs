@@ -1,13 +1,13 @@
-using System.Collections;
 using System;
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
 /// Mengatur pergerakan Player berbasis grid 4 arah (Up, Down, Left, Right).
-/// Terintegrasi langsung dengan PuzzleGridManager.
+/// Terintegrasi dengan PuzzleGridManager, MoveCounter, dan sistem Respawn.
 /// </summary>
 public class PlayerMovement : MonoBehaviour
-{   
+{
     public event Action OnMoveCompleted;
 
     [Header("Dependencies")]
@@ -15,7 +15,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private PuzzleGridManager gridManager;
 
     [Header("Movement Settings")]
-    [Tooltip("Durasi perpindahan antar-cell dalam detik (semakin kecil, semakin cepat/snappy).")]
+    [Tooltip("Durasi perpindahan antar-cell dalam detik.")]
     [SerializeField] private float moveDuration = 0.12f;
 
     [Header("Visual (Optional)")]
@@ -24,52 +24,64 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector3Int currentCell;
     private bool isMoving = false;
+    private bool isInputEnabled = true;
 
     public Vector3Int CurrentCell => currentCell;
     public bool IsMoving => isMoving;
+    public bool IsInputEnabled => isInputEnabled;
 
-    private void Start()
+    private void Awake()
     {
-        InitializeGridPosition();
+        if (gridManager == null)
+            gridManager = PuzzleGridManager.Instance;
     }
 
     private void Update()
     {
-        if (isMoving) return;
+        // Tolak pembacaan input jika input sedang dinonaktifkan (freeze) atau Player sedang dalam transisi gerak
+        if (!isInputEnabled || isMoving) return;
 
         HandleInput();
     }
 
     /// <summary>
-    /// Menyelaraskan posisi awal GameObject ke tengah cell Tilemap terdekat.
+    /// Mengaktifkan atau menonaktifkan kontrol input Player.
     /// </summary>
-    private void InitializeGridPosition()
+    public void SetInputEnabled(bool isEnabled)
     {
-        if (gridManager == null)
-        {
-            gridManager = PuzzleGridManager.Instance;
-            if (gridManager == null)
-            {
-                Debug.LogError("[PlayerMovement] PuzzleGridManager tidak ditemukan di scene!");
-                return;
-            }
-        }
-
-        // Tentukan cell awal berdasarkan posisi GameObject saat ini
-        currentCell = gridManager.WorldToCell(transform.position);
-
-        // Snap posisi GameObject tepat ke tengah cell tersebut
-        transform.position = gridManager.GetCellCenterWorld(currentCell);
+        isInputEnabled = isEnabled;
     }
 
     /// <summary>
-    /// Membaca input keyboard dan menentukan arah langkah (4 arah kardinal).
+    /// Memindahkan Player secara paksa ke posisi koordinat tertentu dan menyelaraskannya ke tengah cell.
+    /// Tidak memicu event OnMoveCompleted dan tidak dihitung sebagai langkah.
     /// </summary>
+    public void TeleportTo(Vector3 worldPosition)
+    {
+        EnsureGridManager();
+
+        // Hentikan proses gerak berjalan jika ada
+        StopAllCoroutines();
+        isMoving = false;
+
+        currentCell = gridManager.WorldToCell(worldPosition);
+        transform.position = gridManager.GetCellCenterWorld(currentCell);
+    }
+
+    private void EnsureGridManager()
+    {
+        if (gridManager == null)
+        {
+            gridManager = PuzzleGridManager.Instance != null 
+                ? PuzzleGridManager.Instance 
+                : FindAnyObjectByType<PuzzleGridManager>();
+        }
+    }
+
     private void HandleInput()
     {
         Vector3Int direction = Vector3Int.zero;
 
-        // Gunakan GetKeyDown untuk input per-langkah (diskrit), khas puzzle grid
         if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
         {
             direction = Vector3Int.up;
@@ -89,39 +101,25 @@ public class PlayerMovement : MonoBehaviour
             FlipSprite(false);
         }
 
-        // Jika ada input arah, proses langkah
         if (direction != Vector3Int.zero)
         {
             TryMove(direction);
         }
     }
 
-    /// <summary>
-    /// Memvalidasi cell tujuan sebelum melakukan perpindahan.
-    /// </summary>
     private void TryMove(Vector3Int direction)
     {
+        EnsureGridManager();
+
         Vector3Int targetCell = currentCell + direction;
 
-        // 1. Validasi: Target harus berada di dalam arena (memiliki Ground Tile)
-        if (!gridManager.IsInsideMap(targetCell))
-        {
+        // Validasi boundary dan tembok
+        if (!gridManager.IsInsideMap(targetCell) || gridManager.HasWallTile(targetCell))
             return;
-        }
 
-        // 2. Validasi: Target tidak boleh terhalang oleh Wall Tile
-        if (gridManager.HasWallTile(targetCell))
-        {
-            return;
-        }
-
-        // Jika valid, jalankan perpindahan
         StartCoroutine(MoveRoutine(targetCell));
     }
 
-    /// <summary>
-    /// Menggeser posisi Player ke cell tujuan secara smooth menggunakan interpolasi.
-    /// </summary>
     private IEnumerator MoveRoutine(Vector3Int targetCell)
     {
         isMoving = true;
@@ -135,7 +133,6 @@ public class PlayerMovement : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / moveDuration);
-
             transform.position = Vector3.Lerp(startWorldPos, targetWorldPos, t);
             yield return null;
         }
@@ -143,16 +140,14 @@ public class PlayerMovement : MonoBehaviour
         transform.position = targetWorldPos;
         currentCell = targetCell;
         isMoving = false;
-
         OnMoveCompleted?.Invoke();
     }
 
-    /// <summary>
-    /// Membalik arah hadap sprite horizontal.
-    /// </summary>
     private void FlipSprite(bool flipX)
     {
-        if (spriteRenderer != null) 
+        if (spriteRenderer != null)
+        {
             spriteRenderer.flipX = flipX;
+        }
     }
 }
