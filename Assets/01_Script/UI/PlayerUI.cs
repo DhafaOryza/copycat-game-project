@@ -1,63 +1,64 @@
 using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
+using UnityEngine.SceneManagement;
 
 public class PlayerUI : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private EntityPlayer _player;
-    [SerializeField] private Image _oxygenFillImage; // Tarik objek 'Fill' ke sini
-    [SerializeField] private TextMeshProUGUI _oxygenText; // Tarik objek 'Text (TMP)' ke sini
+    public static PlayerUI Instance { get; private set; }
 
-    [Header("Colors")]
-    [SerializeField] private Color _safeColor = Color.cyan;
-    [SerializeField] private Color _warningColor = Color.yellow;
-    [SerializeField] private Color _dangerColor = Color.red;
+    [Header("Subsystem UI Elements")]
+    [SerializeField] private OxygenUI _oxygenUI;
+
+    [Header("Panels")]
+    [SerializeField] private GameObject _gameOverPanel;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
 
     private void Start()
     {
-        // Jika player belum di-assign di Inspector, coba cari otomatis
-        if (_player == null)
+        Initialize();
+    }
+
+    public void Initialize()
+    {
+        // Cari OxygenUI di dalam Canvas jika belum di-assign
+        if (_oxygenUI == null) 
+            _oxygenUI = GetComponentInChildren<OxygenUI>(true);
+
+        // Inisialisasi Subsystem
+        if (_oxygenUI != null) 
+            _oxygenUI.Initialize();
+
+        // Sembunyikan Game Over Panel di awal permainan
+        if (_gameOverPanel != null) 
+            _gameOverPanel.SetActive(false);
+    }
+
+    /// <summary>
+    /// Dipanggil oleh GameManager saat player mati.
+    /// </summary>
+    public void ShowGameOver()
+    {
+        if (_gameOverPanel != null)
         {
-            _player = FindFirstObjectByType<EntityPlayer>();
+            _gameOverPanel.SetActive(true);
         }
     }
 
-    private void Update()
+    /// <summary>
+    /// Fungsi untuk me-restart level (bisa dipasang di Button GameOverPanel).
+    /// </summary>
+    public void RestartLevel()
     {
-        if (_player == null || _oxygenFillImage == null) return;
-
-        // Hitung persentase oksigen (0.0 sampai 1.0)
-        float oxygenPercent = _player.CurrentOxygen / _player.MaxOxygen;
-        
-        // Update Fill Amount pada Image
-        _oxygenFillImage.fillAmount = oxygenPercent;
-
-        // Update Text persentase
-        if (_oxygenText != null)
-        {
-            _oxygenText.text = $"{oxygenPercent * 100:F0}%";
-        }
-
-        // Ubah warna bar berdasarkan status
-        if (_player.IsDead)
-        {
-            _oxygenFillImage.color = Color.black;
-        }
-        else if (!_player.IsTethered)
-        {
-            // Jika tali putus, warnanya merah
-            _oxygenFillImage.color = _dangerColor;
-        }
-        else if (oxygenPercent < 0.3f)
-        {
-            // Jika oksigen sekarat (di bawah 30%), kuning
-            _oxygenFillImage.color = _warningColor;
-        }
-        else
-        {
-            // Normal
-            _oxygenFillImage.color = _safeColor;
-        }
+        // Pastikan waktu kembali normal sebelum reload scene
+        Time.timeScale = 1f; 
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

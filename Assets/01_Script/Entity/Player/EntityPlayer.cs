@@ -11,13 +11,10 @@ public class EntityPlayer : EntityBase
     [SerializeField] private float _holdRepeatDelay = 0.0f;
 
     [Header("Oxygen & Tether System")]
-    [Tooltip("Jarak maksimal tali dalam satuan Grid.")]
     [SerializeField] private float _maxTetherLength = 5f;
-    
-    [Tooltip("Waktu (detik) maksimal oksigen.")]
+
     [SerializeField] private float _maxOxygenTime = 10f;
-    
-    [Tooltip("Kecepatan isi ulang oksigen saat berada dalam jangkauan tali.")]
+
     [SerializeField] private float _oxygenRefillRate = 2f;
 
     private bool _isMoving;
@@ -136,10 +133,15 @@ public class EntityPlayer : EntityBase
         _currentOxygen = 0;
         Debug.Log("Player Mati: Kehabisan Oksigen!");
         
-        // Nonaktifkan visual player, tapi jangan nonaktifkan GameObject utuh
-        // agar script UI tetap bisa membaca status IsDead = true
+        // Sembunyikan visual player dan tali
         if (TryGetComponent<SpriteRenderer>(out var sr)) sr.enabled = false;
         if (_lineRenderer != null) _lineRenderer.enabled = false;
+
+        // Panggil GameManager untuk mengubah state game
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.GameOver();
+        }
     }
 
     private IEnumerator MoveLockRoutine()
