@@ -1,4 +1,5 @@
 using System.Collections;
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -6,7 +7,9 @@ using UnityEngine;
 /// Terintegrasi langsung dengan PuzzleGridManager.
 /// </summary>
 public class PlayerMovement : MonoBehaviour
-{
+{   
+    public event Action OnMoveCompleted;
+
     [Header("Dependencies")]
     [Tooltip("Referensi ke PuzzleGridManager. Jika dikosongkan, akan otomatis mencari Instance.")]
     [SerializeField] private PuzzleGridManager gridManager;
@@ -19,7 +22,6 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("SpriteRenderer Player untuk membalik arah hadap (Flip X).")]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
-    // Status koordinat dan pergerakan
     private Vector3Int currentCell;
     private bool isMoving = false;
 
@@ -33,7 +35,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        // Cegah input baru jika Player masih dalam proses transisi gerak
         if (isMoving) return;
 
         HandleInput();
@@ -135,16 +136,15 @@ public class PlayerMovement : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / moveDuration);
 
-            // Interpolasi posisi
             transform.position = Vector3.Lerp(startWorldPos, targetWorldPos, t);
             yield return null;
         }
 
-        // Pastikan posisi akhir tepat berada di tengah cell tujuan (snap)
         transform.position = targetWorldPos;
         currentCell = targetCell;
-
         isMoving = false;
+
+        OnMoveCompleted?.Invoke();
     }
 
     /// <summary>
@@ -152,9 +152,7 @@ public class PlayerMovement : MonoBehaviour
     /// </summary>
     private void FlipSprite(bool flipX)
     {
-        if (spriteRenderer != null)
-        {
+        if (spriteRenderer != null) 
             spriteRenderer.flipX = flipX;
-        }
     }
 }
