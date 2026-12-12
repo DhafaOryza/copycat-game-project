@@ -50,7 +50,11 @@ public class MoveCounter : MonoBehaviour
     private void OnEnable()
     {
         if (playerMovement != null)
+        {
+            playerMovement.OnMoveCompleted -= HandleMoveCompleted;
             playerMovement.OnMoveCompleted += HandleMoveCompleted;
+        }
+            
     }
     private void OnDisable()
     {

@@ -1,0 +1,56 @@
+using UnityEngine;
+using System.Collections;
+using Unity.VisualScripting;
+using System;
+
+public class PushableObject : PuzzleObject
+{
+    [Header("Push Settings")]
+    [Tooltip("Durasi interpolasi pergeseran rock dalam detik.")]
+    [SerializeField] private float pushDuration = 0.12f;
+
+    private bool isPushing = false;
+    public bool IsPushing => isPushing;
+
+    public override bool TryInteract(Vector3Int direction)
+    {
+        if (isPushing) return false;
+        EnsureDependencies();
+
+        if (gridManager == null || occupancyManager == null) return false;
+        Vector3Int targetCell = currentCell + direction;
+
+        if (!gridManager.IsInsideMap(targetCell))
+            return false;
+
+        if (gridManager.HasWallTile(targetCell))
+            return false;
+
+        if (occupancyManager.IsCellOccupied(targetCell))
+            return false;
+
+        StartCoroutine(PushRoutine(targetCell));
+        return true;
+    }
+
+    private IEnumerator PushRoutine(Vector3Int targetCell)
+    {
+        isPushing = true;
+        
+        Vector3 startPos = transform.position;
+        Vector3 targetPos = gridManager.GetCellCenterWorld(targetCell);
+        float elapsed = 0f;
+
+        while (elapsed < pushDuration)
+        {   
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / pushDuration);
+            transform.position = Vector3.Lerp(startPos, targetPos, t);
+            yield return null;
+        }
+
+        transform.position = targetPos;
+        currentCell = targetCell;
+        isPushing = false;
+    }
+}

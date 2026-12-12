@@ -2,11 +2,15 @@ using UnityEngine;
 
 /// <summary>
 /// Base class untuk semua objek interaktif di atas grid puzzle.
+/// Mengambil dependensi dari Inspector atau GameManager.Instance.
 /// </summary>
 public abstract class PuzzleObject : MonoBehaviour
 {
     [Header("Base Grid Setup")]
+    [Tooltip("Referensi ke PuzzleGridManager. Jika kosong, akan mengambil dari GameManager.")]
     [SerializeField] protected PuzzleGridManager gridManager;
+
+    [Tooltip("Referensi ke PuzzleOccupancyManager. Jika kosong, akan mengambil dari GameManager.")]
     [SerializeField] protected PuzzleOccupancyManager occupancyManager;
 
     protected Vector3Int currentCell;
@@ -17,23 +21,34 @@ public abstract class PuzzleObject : MonoBehaviour
         InitializeGridPosition();
     }
 
+    /// <summary>
+    /// Menyelaraskan posisi awal objek ke tengah cell Tilemap dan mendaftarkannya ke OccupancyManager.
+    /// </summary>
     protected virtual void InitializeGridPosition()
     {
-        if (gridManager == null) gridManager = PuzzleGridManager.Instance != null ? PuzzleGridManager.Instance : FindAnyObjectByType<PuzzleGridManager>();
-        if (occupancyManager == null) occupancyManager = PuzzleOccupancyManager.Instance != null ? PuzzleOccupancyManager.Instance : FindAnyObjectByType<PuzzleOccupancyManager>();
+        EnsureDependencies();
 
         if (gridManager == null || occupancyManager == null)
         {
-            Debug.LogError($"[PuzzleObject] Dependensi belum lengkap pada {gameObject.name}!");
+            Debug.LogError($"[PuzzleObject] Dependensi belum lengkap pada objek '{gameObject.name}'!");
             return;
         }
 
-        // Snap posisi ke tengah cell terdekat
+        // Snap posisi GameObject ke tengah cell terdekat
         currentCell = gridManager.WorldToCell(transform.position);
         transform.position = gridManager.GetCellCenterWorld(currentCell);
 
-        // Daftarkan diri ke occupancy manager
+        // Daftarkan koordinat objek ke occupancy manager
         occupancyManager.Register(this, currentCell);
+    }
+
+    protected virtual void EnsureDependencies()
+    {
+        if (GameManager.Instance != null)
+        {
+            if (gridManager == null) gridManager = GameManager.Instance.GridManager;
+            if (occupancyManager == null) occupancyManager = GameManager.Instance.OccupancyManager;
+        }
     }
 
     /// <summary>
