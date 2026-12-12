@@ -167,6 +167,17 @@ Transform:
   - {fileID: 1162309284}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &286182503 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3436463898882495469, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
+  m_PrefabInstance: {fileID: 2134901665}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f170d9842c9572e4c9227176fd6f750c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PushableObject
 --- !u!1 &405056726
 GameObject:
   m_ObjectHideFlags: 0
@@ -220,6 +231,17 @@ MonoBehaviour:
   moveCounter: {fileID: 870194035}
   movesText: {fileID: 1245953383}
   prefix: ' '
+--- !u!114 &443120555 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2253506927542117865, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
+  m_PrefabInstance: {fileID: 1485316943}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9734816d378dd8b4ab23588f9dc01eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObstacle
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -371,7 +393,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2667816850944638082, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6762734011028968424, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_LocalPosition.x
@@ -502,6 +524,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &662686238 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2253506927542117865, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
+  m_PrefabInstance: {fileID: 717818851}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9734816d378dd8b4ab23588f9dc01eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObstacle
+--- !u!114 &681748330 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3436463898882495469, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
+  m_PrefabInstance: {fileID: 1004495303}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f170d9842c9572e4c9227176fd6f750c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PushableObject
 --- !u!1001 &717818851
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -516,7 +560,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 866808831025165443, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8419608696637856745, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_LocalPosition.x
@@ -702,7 +746,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2667816850944638082, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6762734011028968424, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_LocalPosition.x
@@ -749,6 +793,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
+--- !u!114 &1014705189 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3436463898882495469, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
+  m_PrefabInstance: {fileID: 1075851629}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f170d9842c9572e4c9227176fd6f750c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PushableObject
+--- !u!114 &1015645168 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2253506927542117865, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
+  m_PrefabInstance: {fileID: 1713096851}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9734816d378dd8b4ab23588f9dc01eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObstacle
 --- !u!1 &1016799240
 GameObject:
   m_ObjectHideFlags: 0
@@ -875,6 +941,7 @@ Transform:
   - {fileID: 870194034}
   - {fileID: 761264168}
   - {fileID: 1645293028}
+  - {fileID: 1665061391}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1061274215
@@ -891,6 +958,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   puzzleGridManager: {fileID: 1289905874}
   puzzleOccupancyManager: {fileID: 1871525512}
+  puzzleObjectResetManager: {fileID: 0}
   moveCounter: {fileID: 870194035}
   playerSpawnManager: {fileID: 761264169}
   playerRespawnController: {fileID: 1645293029}
@@ -908,7 +976,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2667816850944638082, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6762734011028968424, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1947,6 +2015,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1061274214}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1428898392 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3436463898882495469, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
+  m_PrefabInstance: {fileID: 575974553}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f170d9842c9572e4c9227176fd6f750c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PushableObject
 --- !u!1001 &1485316943
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1961,7 +2040,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 866808831025165443, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8419608696637856745, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2157,7 +2236,63 @@ MonoBehaviour:
   playerMovement: {fileID: 1854951742}
   moveCounter: {fileID: 870194035}
   spawnManager: {fileID: 761264169}
+  resetManager: {fileID: 1665061392}
   resetDelay: 0.6
+--- !u!1 &1665061390
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1665061391}
+  - component: {fileID: 1665061392}
+  m_Layer: 0
+  m_Name: PuzzleObjectResetManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1665061391
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1665061390}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1061274214}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1665061392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1665061390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b027d86ef247a06459e873c402a08292, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleObjectResetManager
+  occupancyManager: {fileID: 1871525512}
+  trackedObjects:
+  - {fileID: 286182503}
+  - {fileID: 681748330}
+  - {fileID: 1428898392}
+  - {fileID: 1014705189}
+  - {fileID: 2136736498}
+  - {fileID: 443120555}
+  - {fileID: 662686238}
+  - {fileID: 1015645168}
+  - {fileID: 2052341004}
 --- !u!1001 &1713096851
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2172,7 +2307,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 866808831025165443, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8419608696637856745, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2532,7 +2667,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 866808831025165443, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8419608696637856745, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2579,6 +2714,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
+--- !u!114 &2052341004 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2253506927542117865, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
+  m_PrefabInstance: {fileID: 2094765726}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9734816d378dd8b4ab23588f9dc01eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObstacle
 --- !u!1001 &2094765726
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2593,7 +2739,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 866808831025165443, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8419608696637856745, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3489,7 +3635,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2667816850944638082, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6762734011028968424, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3536,6 +3682,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d5978686a7ef83a44a49a0281f0180c8, type: 3}
+--- !u!114 &2136736498 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2253506927542117865, guid: a06b190c743a6884e854c64be02b50ef, type: 3}
+  m_PrefabInstance: {fileID: 2017927590}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9734816d378dd8b4ab23588f9dc01eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleObstacle
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

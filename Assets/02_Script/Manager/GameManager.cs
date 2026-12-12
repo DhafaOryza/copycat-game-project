@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Satu-satunya Singleton utama di project.
-/// Bertindak sebagai service locator dan pusat akses ke sub-manager lainnya.
+/// Pusat service locator dan referensi sub-manager.
 /// </summary>
 public class GameManager : MonoBehaviour
 {
@@ -13,6 +13,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PuzzleOccupancyManager puzzleOccupancyManager;
     [SerializeField] private PuzzleObjectResetManager puzzleObjectResetManager;
     [SerializeField] private MoveCounter moveCounter;
+
+    [Header("Trap & Goal Systems")]
+    [SerializeField] private TrapManager trapManager;
+    [SerializeField] private GoalSystem goalSystem;
 
     [Header("Player Management")]
     [SerializeField] private PlayerSpawnManager playerSpawnManager;
@@ -30,12 +34,14 @@ public class GameManager : MonoBehaviour
         Instance = this;
     }
 
-    #region Public Properties (Akses Sub-Manager)
+    #region Public Properties
 
     public PuzzleGridManager GridManager => puzzleGridManager;
     public PuzzleOccupancyManager OccupancyManager => puzzleOccupancyManager;
     public PuzzleObjectResetManager ResetManager => puzzleObjectResetManager;
     public MoveCounter MoveCounter => moveCounter;
+    public TrapManager TrapManager => trapManager;
+    public GoalSystem GoalSystem => goalSystem;
     public PlayerSpawnManager SpawnManager => playerSpawnManager;
     public PlayerRespawnController RespawnController => playerRespawnController;
 
