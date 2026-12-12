@@ -1,8 +1,10 @@
-using UnityEngine;
 using System.Collections;
-using Unity.VisualScripting;
-using System;
+using UnityEngine;
 
+/// <summary>
+/// Objek Rock yang dapat didorong 1 cell ke arah dorongan Player.
+/// Mewarisi PuzzleObject dengan sinkronisasi occupancy yang ketat.
+/// </summary>
 public class PushableObject : PuzzleObject
 {
     [Header("Push Settings")]
@@ -15,11 +17,11 @@ public class PushableObject : PuzzleObject
     public override bool TryInteract(Vector3Int direction)
     {
         if (isPushing) return false;
+
         EnsureDependencies();
 
         if (gridManager == null || occupancyManager == null) return false;
         Vector3Int targetCell = currentCell + direction;
-
         if (!gridManager.IsInsideMap(targetCell))
             return false;
 
@@ -36,21 +38,25 @@ public class PushableObject : PuzzleObject
     private IEnumerator PushRoutine(Vector3Int targetCell)
     {
         isPushing = true;
-        
+
+        Vector3Int fromCell = currentCell;
         Vector3 startPos = transform.position;
         Vector3 targetPos = gridManager.GetCellCenterWorld(targetCell);
         float elapsed = 0f;
 
         while (elapsed < pushDuration)
-        {   
+        {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / pushDuration);
             transform.position = Vector3.Lerp(startPos, targetPos, t);
             yield return null;
         }
-
         transform.position = targetPos;
         currentCell = targetCell;
+
+        if (occupancyManager != null)
+            occupancyManager.UpdatePosition(this, fromCell, targetCell);
+
         isPushing = false;
     }
 }
