@@ -57,14 +57,41 @@ public class LevelManager : MonoBehaviour
     /// </summary>
     private void InitializeGrid()
     {
+        _grid.Clear();
         EntityBase[] entities = FindObjectsByType<EntityBase>(FindObjectsSortMode.None);
         foreach (EntityBase entity in entities)
         {
+            PrepareEntityForGrid(entity);
+
             Vector2Int pos = WorldToGridPosition(entity.transform.position);
+            entity.transform.position = GridToWorldPosition(pos); // snap to cell center
             entity.SetGridPosition(pos);
             
             if (!_grid.ContainsKey(pos)) _grid[pos] = new List<EntityBase>();
             _grid[pos].Add(entity);
+        }
+    }
+
+    /// <summary>
+    /// Ensures physics does not fight grid-based movement.
+    /// </summary>
+    private static void PrepareEntityForGrid(EntityBase entity)
+    {
+        var rb = entity.GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.gravityScale = 0f;
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.constraints = RigidbodyConstraints2D.FreezeAll;
+        }
+
+        // Keep colliders for raycasts/triggers but don't let them physically block transform movement.
+        var colliders = entity.GetComponents<Collider2D>();
+        foreach (var col in colliders)
+        {
+            col.isTrigger = true;
         }
     }
 
@@ -99,21 +126,23 @@ public class LevelManager : MonoBehaviour
                 if (_activeRules.Contains((targetEntity.EntityType, PropertyType.STOP)))
                     return false;
 
-                // If target is PUSHable, recursively check the next space
-                if (_activeRules.Contains((targetEntity.EntityType, PropertyType.PUSH)))
+                bool isPushable = _activeRules.Contains((targetEntity.EntityType, PropertyType.PUSH))
+                    || IsTextEntity(targetEntity.EntityType);
+
+                // If target is PUSHable (or is a text block, which is always pushable), recursively check the next space
+                if (isPushable)
                 {
                     if (entitiesToMove.Contains(targetEntity)) continue; // Prevent infinite loops
-                    
+
+                    // Reserve this entity's destination now (the cell it is being pushed into).
                     entitiesToMove.Add(targetEntity);
+                    targetPositions.Add(targetEntity.GridPosition + direction);
+
                     if (!CheckPath(targetEntity, direction, entitiesToMove, targetPositions))
                         return false;
                 }
-                else
-                {
-                    // Entity exists at target position but is neither STOP nor PUSHable
-                    // This blocks the movement (cannot push, cannot enter)
-                    return false;
-                }
+                // Neither STOP nor PUSH: passable (e.g. FLAG with only WIN, or a plain object with no rule).
+                // Do not block and do not add to the push chain.
             }
         }
 
@@ -127,11 +156,21 @@ public class LevelManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Text blocks are inherently pushable in Baba Is You-style rules.
+    /// </summary>
+    private static bool IsTextEntity(EntityType type)
+    {
+        return type.ToString().StartsWith("TEXT_");
+    }
+
+    /// <summary>
     /// Animates all gathered entities simultaneously.
     /// </summary>
     private IEnumerator ExecuteMove(List<EntityBase> entities, List<Vector2Int> targetPositions)
     {
-        for (int i = 0; i < entities.Count; i++)
+        int count = Mathf.Min(entities.Count, targetPositions.Count);
+
+        for (int i = 0; i < count; i++)
         {
             Vector2 targetWorld = GridToWorldPosition(targetPositions[i]);
             StartCoroutine(entities[i].AnimateMove(targetWorld, _moveDuration));
@@ -139,7 +178,7 @@ public class LevelManager : MonoBehaviour
 
         yield return new WaitForSeconds(_moveDuration);
 
-        for (int i = 0; i < entities.Count; i++)
+        for (int i = 0; i < count; i++)
         {
             UpdateLogicalGrid(entities[i], targetPositions[i]);
         }
@@ -147,9 +186,9 @@ public class LevelManager : MonoBehaviour
         UpdateRules();
         
         // Cek kondisi menang/kalah setelah semua bergerak
-        foreach(var entity in entities)
+        for (int i = 0; i < count; i++)
         {
-            CheckWinAndLoseConditions(entity, entity.GridPosition);
+            CheckWinAndLoseConditions(entities[i], entities[i].GridPosition);
         }
     }
 
