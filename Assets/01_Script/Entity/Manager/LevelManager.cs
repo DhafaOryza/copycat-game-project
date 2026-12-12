@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -5,17 +6,21 @@ using UnityEngine;
 /// Central manager for the level. Parses rules, handles win/lose conditions,
 /// and acts as the logical map for movement.
 /// </summary>
+[DefaultExecutionOrder(-100)]
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
 
     [SerializeField] private float _gridSize = 1f;
+    [SerializeField] private float _moveDuration = 0.15f;
     [SerializeField] private Vector2 _gridOrigin = new Vector2(0.5f, 0.5f);
 
     private Dictionary<Vector2Int, List<EntityBase>> _grid = new Dictionary<Vector2Int, List<EntityBase>>();
     private HashSet<(EntityType, PropertyType)> _activeRules = new HashSet<(EntityType, PropertyType)>();
     
     private bool _isBabaActive = true;
+
+    public float MoveDuration => _moveDuration;
 
     private void Awake()
     {
@@ -64,36 +69,102 @@ public class LevelManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Checks if a specific grid position is blocked by a STOP property.
+    /// Handles the movement request. Checks for pushes and executes them synchronously.
     /// </summary>
-    public bool IsBlocked(Vector2Int position)
+    public bool TryMove(EntityBase entity, Vector2Int direction)
     {
-        if (!_grid.ContainsKey(position)) return false;
-        
-        foreach (EntityBase entity in _grid[position])
+        List<EntityBase> entitiesToMove = new List<EntityBase>();
+        List<Vector2Int> targetPositions = new List<Vector2Int>();
+
+        if (CheckPath(entity, direction, entitiesToMove, targetPositions))
         {
-            if (_activeRules.Contains((entity.EntityType, PropertyType.STOP))) return true;
+            StartCoroutine(ExecuteMove(entitiesToMove, targetPositions));
+            return true;
         }
         return false;
     }
 
     /// <summary>
-    /// Updates the logical position of an entity when it moves.
+    /// Recursively checks the target cell. If an entity is PUSHable, it adds it to the move list.
     /// </summary>
-    public void MoveEntity(EntityBase entity, Vector2Int newPosition)
+    private bool CheckPath(EntityBase currentEntity, Vector2Int direction, List<EntityBase> entitiesToMove, List<Vector2Int> targetPositions)
+    {
+        Vector2Int targetPos = currentEntity.GridPosition + direction;
+
+        if (_grid.TryGetValue(targetPos, out var entitiesAtTarget))
+        {
+            foreach (var targetEntity in entitiesAtTarget)
+            {
+                // If blocked by STOP, move is invalid
+                if (_activeRules.Contains((targetEntity.EntityType, PropertyType.STOP)))
+                    return false;
+
+                // If target is PUSHable, recursively check the next space
+                if (_activeRules.Contains((targetEntity.EntityType, PropertyType.PUSH)))
+                {
+                    if (entitiesToMove.Contains(targetEntity)) continue; // Prevent infinite loops
+                    
+                    entitiesToMove.Add(targetEntity);
+                    if (!CheckPath(targetEntity, direction, entitiesToMove, targetPositions))
+                        return false;
+                }
+                else
+                {
+                    // Entity exists at target position but is neither STOP nor PUSHable
+                    // This blocks the movement (cannot push, cannot enter)
+                    return false;
+                }
+            }
+        }
+
+        if (!entitiesToMove.Contains(currentEntity))
+        {
+            entitiesToMove.Add(currentEntity);
+            targetPositions.Add(targetPos);
+        }
+        
+        return true;
+    }
+
+    /// <summary>
+    /// Animates all gathered entities simultaneously.
+    /// </summary>
+    private IEnumerator ExecuteMove(List<EntityBase> entities, List<Vector2Int> targetPositions)
+    {
+        for (int i = 0; i < entities.Count; i++)
+        {
+            Vector2 targetWorld = GridToWorldPosition(targetPositions[i]);
+            StartCoroutine(entities[i].AnimateMove(targetWorld, _moveDuration));
+        }
+
+        yield return new WaitForSeconds(_moveDuration);
+
+        for (int i = 0; i < entities.Count; i++)
+        {
+            UpdateLogicalGrid(entities[i], targetPositions[i]);
+        }
+
+        UpdateRules();
+        
+        // Cek kondisi menang/kalah setelah semua bergerak
+        foreach(var entity in entities)
+        {
+            CheckWinAndLoseConditions(entity, entity.GridPosition);
+        }
+    }
+
+    /// <summary>
+    /// Updates the dictionary grid without triggering animations.
+    /// </summary>
+    private void UpdateLogicalGrid(EntityBase entity, Vector2Int newPosition)
     {
         if (_grid.ContainsKey(entity.GridPosition))
-        {
             _grid[entity.GridPosition].Remove(entity);
-        }
         
         entity.SetGridPosition(newPosition);
         
         if (!_grid.ContainsKey(newPosition)) _grid[newPosition] = new List<EntityBase>();
         _grid[newPosition].Add(entity);
-
-        UpdateRules();
-        CheckWinAndLoseConditions(entity, newPosition);
     }
 
     /// <summary>
@@ -153,7 +224,6 @@ public class LevelManager : MonoBehaviour
                 if (entity.EntityType == EntityType.FLAG && _activeRules.Contains((EntityType.FLAG, PropertyType.WIN))) isActive = true;
                 if (entity.EntityType == EntityType.BABA && _activeRules.Contains((EntityType.BABA, PropertyType.YOU))) isActive = true;
                 
-                // Words are always bright
                 if (entity.EntityType.ToString().StartsWith("TEXT_")) isActive = true;
 
                 entity.SetVisualState(isActive);
@@ -166,22 +236,18 @@ public class LevelManager : MonoBehaviour
     /// </summary>
     private void CheckWinAndLoseConditions(EntityBase movedEntity, Vector2Int newPos)
     {
-        // Check BABA IS YOU rule (Lose condition)
         bool isBabaRuleActive = _activeRules.Contains((EntityType.BABA, PropertyType.YOU));
         if (_isBabaActive && !isBabaRuleActive)
         {
             Debug.Log("Game Over: BABA IS YOU is broken!");
-            // Implement Game Over UI or reload scene
         }
         _isBabaActive = isBabaRuleActive;
 
-        // Check FLAG IS WIN rule (Win condition)
         if (movedEntity is EntityPlayer && _activeRules.Contains((EntityType.FLAG, PropertyType.WIN)))
         {
             if (newPos == GetEntityPosition(EntityType.FLAG))
             {
                 Debug.Log("Level Cleared: YOU reached WIN!");
-                // Implement Next Level or Win UI
             }
         }
     }
@@ -225,6 +291,7 @@ public class LevelManager : MonoBehaviour
             EntityType.TEXT_YOU => PropertyType.YOU,
             EntityType.TEXT_STOP => PropertyType.STOP,
             EntityType.TEXT_WIN => PropertyType.WIN,
+            EntityType.TEXT_PUSH => PropertyType.PUSH,
             _ => null
         };
     }

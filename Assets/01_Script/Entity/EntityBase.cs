@@ -1,9 +1,6 @@
+using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Base class for all entities in the grid, including the player, physical objects, and text.
-/// Holds shared data such as logical grid position and visual representation.
-/// </summary>
 public abstract class EntityBase : MonoBehaviour
 {
     [SerializeField] private EntityType _entityType;
@@ -15,22 +12,35 @@ public abstract class EntityBase : MonoBehaviour
     public Vector2Int GridPosition => _gridPosition;
     public SpriteRenderer SpriteRenderer => _spriteRenderer;
 
-    /// <summary>
-    /// Sets the logical grid position of this entity.
-    /// </summary>
     public void SetGridPosition(Vector2Int position)
     {
         _gridPosition = position;
     }
 
-    /// <summary>
-    /// Sets the visual brightness of the entity. Dimmed if rules are not active.
-    /// </summary>
     public void SetVisualState(bool isActive)
     {
         if (_spriteRenderer != null)
         {
             _spriteRenderer.color = isActive ? Color.white : new Color(0.3f, 0.3f, 0.3f, 1f);
         }
+    }
+
+    /// <summary>
+    /// Animates the entity from its current position to the target world position.
+    /// </summary>
+    public IEnumerator AnimateMove(Vector2 targetWorldPos, float duration)
+    {
+        Vector2 startPos = transform.position;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            transform.position = Vector2.Lerp(startPos, targetWorldPos, elapsed / duration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        // Force exact position to eliminate floating point errors
+        transform.position = targetWorldPos;
     }
 }

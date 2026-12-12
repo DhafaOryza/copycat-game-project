@@ -2,12 +2,13 @@ using UnityEngine;
 
 /// <summary>
 /// Forces the entity's visual scale to perfectly match a 1x1 grid cell size,
-/// regardless of its original Pixels Per Unit (PPU).
+/// and inversely scales the BoxCollider2D so it always occupies exactly 1 grid cell in world space.
 /// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 public class GridEntityScaler : MonoBehaviour
 {
     [SerializeField] private float _targetGridSize = 1f;
+    [SerializeField] private bool _adjustCollider = true;
 
     private void Awake()
     {
@@ -34,5 +35,17 @@ public class GridEntityScaler : MonoBehaviour
 
         // Apply the scale to the transform
         transform.localScale = new Vector3(scaleFactor, scaleFactor, 1f);
+
+        // If enabled, adjust the BoxCollider2D so its world size remains 1x1
+        if (_adjustCollider)
+        {
+            BoxCollider2D boxCollider = GetComponent<BoxCollider2D>();
+            if (boxCollider != null)
+            {
+                // Inverse the scale factor to keep the collider at its intended size
+                // (e.g., if scale is 0.5, collider size becomes 2 to counter it)
+                boxCollider.size = new Vector2(1f / scaleFactor, 1f / scaleFactor);
+            }
+        }
     }
 }

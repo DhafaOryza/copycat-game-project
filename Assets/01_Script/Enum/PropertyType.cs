@@ -2,5 +2,6 @@ public enum PropertyType
 {
     YOU,
     STOP,
-    WIN
+    WIN,
+    PUSH
 }

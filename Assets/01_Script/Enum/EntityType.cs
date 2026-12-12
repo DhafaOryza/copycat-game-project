@@ -9,5 +9,6 @@ public enum EntityType
     TEXT_FLAG,
     TEXT_WIN,
     TEXT_WALL,
-    TEXT_STOP
+    TEXT_STOP,
+    TEXT_PUSH
 }
