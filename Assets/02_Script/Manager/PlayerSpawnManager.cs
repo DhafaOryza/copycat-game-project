@@ -1,12 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// Mengelola posisi spawn Player di dalam level dan menyinkronkannya dengan grid.
+/// Mengelola titik spawn Player di dalam level dan menyinkronkannya dengan grid.
+/// Mengambil dependensi dari Inspector atau GameManager.Instance.
 /// </summary>
 public class PlayerSpawnManager : MonoBehaviour
 {
     [Header("Dependencies")]
+    [Tooltip("Referensi ke PuzzleGridManager. Jika kosong, akan mengambil dari GameManager.")]
     [SerializeField] private PuzzleGridManager gridManager;
+
+    [Tooltip("Referensi ke PlayerMovement. Jika kosong, akan mencari di scene.")]
     [SerializeField] private PlayerMovement playerMovement;
 
     [Header("Spawn Points")]
@@ -21,19 +25,21 @@ public class PlayerSpawnManager : MonoBehaviour
 
     private void Start()
     {
-        if (gridManager == null)
+        EnsureDependencies();
+        InitializePlayerSpawn();
+    }
+
+    private void EnsureDependencies()
+    {
+        if (gridManager == null && GameManager.Instance != null)
         {
-            gridManager = PuzzleGridManager.Instance != null 
-                ? PuzzleGridManager.Instance 
-                : FindAnyObjectByType<PuzzleGridManager>();
+            gridManager = GameManager.Instance.GridManager;
         }
 
         if (playerMovement == null)
         {
             playerMovement = FindAnyObjectByType<PlayerMovement>();
         }
-
-        InitializePlayerSpawn();
     }
 
     /// <summary>
@@ -60,9 +66,11 @@ public class PlayerSpawnManager : MonoBehaviour
     {
         if (initialSpawnPoint == null)
         {
-            Debug.LogError("[PlayerSpawnManager] Initial Spawn Point null!");
+            Debug.LogError("[PlayerSpawnManager] Initial Spawn Point bernilai null!");
             return Vector3.zero;
         }
+
+        EnsureDependencies();
 
         if (gridManager != null)
         {
@@ -75,7 +83,7 @@ public class PlayerSpawnManager : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        // Visualisasi spawn point di Scene View
+        // Visualisasi titik spawn di Scene View
         if (initialSpawnPoint != null)
         {
             Gizmos.color = Color.green;

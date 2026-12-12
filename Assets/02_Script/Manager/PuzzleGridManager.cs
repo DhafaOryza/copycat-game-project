@@ -1,10 +1,12 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
+/// <summary>
+/// Bertanggung jawab atas sistem koordinat grid puzzle dan query status tile.
+/// Komponen biasa tanpa Singleton (diakses melalui GameManager.Instance.GridManager).
+/// </summary>
 public class PuzzleGridManager : MonoBehaviour
 {
-    public static PuzzleGridManager Instance { get; private set; }
-
     [Header("Tilemap References")]
     [Tooltip("Tilemap utama yang mendefinisikan lantai/area puzzle.")]
     [SerializeField] private Tilemap groundTilemap;
@@ -15,22 +17,12 @@ public class PuzzleGridManager : MonoBehaviour
     [Tooltip("Tilemap visual untuk efek seleksi atau highlight kotak.")]
     [SerializeField] private Tilemap highlightTilemap;
 
-    public Tilemap GroundTimemap => groundTilemap;
+    public Tilemap GroundTilemap => groundTilemap;
     public Tilemap WallTilemap => wallTilemap;
     public Tilemap HighlightTilemap => highlightTilemap;
 
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
+    #region Coordinate Conversions
 
-        Instance = this;
-    }
-
-    #region Coordinate Conversion
     public Vector3Int WorldToCell(Vector3 worldPosition)
     {
         if (groundTilemap == null)
@@ -56,33 +48,23 @@ public class PuzzleGridManager : MonoBehaviour
     #endregion
 
     #region Tile Queries
-    /// <summary>
-    /// Mengecek apakah cell memiliki tile lantai (GroundTile).
-    /// </summary>
+
     public bool HasGroundTile(Vector3Int cellCoordinate)
     {
         if (groundTilemap == null) return false;
         return groundTilemap.HasTile(cellCoordinate);
     }
 
-    /// <summary>
-    /// Mengecek apakah cell memiliki tile tembok (WallTile).
-    /// </summary>
     public bool HasWallTile(Vector3Int cellCoordinate)
     {
         if (wallTilemap == null) return false;
         return wallTilemap.HasTile(cellCoordinate);
     }
 
-    /// <summary>
-    /// Mengecek apakah suatu cell berada di dalam area permainan puzzle yang valid.
-    /// Pada Helltaker, area valid adalah area yang memiliki tile lantai (ground).
-    /// </summary>
     public bool IsInsideMap(Vector3Int cellCoordinate)
     {
         if (groundTilemap == null) return false;
 
-        // Validasi ganda: berada dalam boundary tilemap dan memiliki tile lantai
         bool withinBounds = groundTilemap.cellBounds.Contains(cellCoordinate);
         return withinBounds && groundTilemap.HasTile(cellCoordinate);
     }

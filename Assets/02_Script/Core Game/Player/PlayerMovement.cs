@@ -3,16 +3,28 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Mengatur pergerakan Player berbasis grid 4 arah (Up, Down, Left, Right).
-/// Terintegrasi dengan PuzzleGridManager, MoveCounter, dan sistem Respawn.
+/// Mengatur pergerakan Player berbasis grid 4 arah (Up, Down, Left, Right)
+/// dan menangani interaksi dengan objek puzzle.
+/// Mengambil dependensi dari Inspector atau GameManager.Instance.
 /// </summary>
 public class PlayerMovement : MonoBehaviour
 {
-    public event Action OnMoveCompleted;
+    // Event aksi berhasil (melangkah, mendorong batu, atau menghancurkan rintangan)
+    public event Action OnPlayerActionCompleted;
+
+    // Alias kompatibilitas jika ada sistem yang mendengarkan OnMoveCompleted
+    public event Action OnMoveCompleted
+    {
+        add => OnPlayerActionCompleted += value;
+        remove => OnPlayerActionCompleted -= value;
+    }
 
     [Header("Dependencies")]
-    [Tooltip("Referensi ke PuzzleGridManager. Jika dikosongkan, akan otomatis mencari Instance.")]
+    [Tooltip("Referensi ke PuzzleGridManager. Jika kosong, akan mengambil dari GameManager.")]
     [SerializeField] private PuzzleGridManager gridManager;
+
+    [Tooltip("Referensi ke PuzzleOccupancyManager. Jika kosong, akan mengambil dari GameManager.")]
+    [SerializeField] private PuzzleOccupancyManager occupancyManager;
 
     [Header("Movement Settings")]
     [Tooltip("Durasi perpindahan antar-cell dalam detik.")]
@@ -32,20 +44,19 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
-        if (gridManager == null)
-            gridManager = PuzzleGridManager.Instance;
+        EnsureDependencies();
     }
 
     private void Update()
     {
-        // Tolak pembacaan input jika input sedang dinonaktifkan (freeze) atau Player sedang dalam transisi gerak
+        // Tolak input jika Player sedang freeze atau sedang dalam proses perpindahan
         if (!isInputEnabled || isMoving) return;
 
         HandleInput();
     }
 
     /// <summary>
-    /// Mengaktifkan atau menonaktifkan kontrol input Player.
+    /// Mengaktifkan atau menonaktifkan input kontrol pemain (digunakan saat freeze/respawn).
     /// </summary>
     public void SetInputEnabled(bool isEnabled)
     {
@@ -53,31 +64,42 @@ public class PlayerMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Memindahkan Player secara paksa ke posisi koordinat tertentu dan menyelaraskannya ke tengah cell.
-    /// Tidak memicu event OnMoveCompleted dan tidak dihitung sebagai langkah.
+    /// Memindahkan Player secara instan ke posisi tertentu tanpa interpolasi.
+    /// Tidak memicu event OnPlayerActionCompleted dan tidak mengurangi counter langkah.
     /// </summary>
     public void TeleportTo(Vector3 worldPosition)
     {
-        EnsureGridManager();
+        EnsureDependencies();
 
-        // Hentikan proses gerak berjalan jika ada
         StopAllCoroutines();
         isMoving = false;
 
-        currentCell = gridManager.WorldToCell(worldPosition);
-        transform.position = gridManager.GetCellCenterWorld(currentCell);
-    }
-
-    private void EnsureGridManager()
-    {
-        if (gridManager == null)
+        if (gridManager != null)
         {
-            gridManager = PuzzleGridManager.Instance != null 
-                ? PuzzleGridManager.Instance 
-                : FindAnyObjectByType<PuzzleGridManager>();
+            currentCell = gridManager.WorldToCell(worldPosition);
+            transform.position = gridManager.GetCellCenterWorld(currentCell);
+        }
+        else
+        {
+            transform.position = worldPosition;
         }
     }
 
+    /// <summary>
+    /// Menjamin dependensi manager terisi, baik via Inspector maupun GameManager.
+    /// </summary>
+    private void EnsureDependencies()
+    {
+        if (GameManager.Instance != null)
+        {
+            if (gridManager == null) gridManager = GameManager.Instance.GridManager;
+            if (occupancyManager == null) occupancyManager = GameManager.Instance.OccupancyManager;
+        }
+    }
+
+    /// <summary>
+    /// Membaca input keyboard diskrit 4 arah kardinal.
+    /// </summary>
     private void HandleInput()
     {
         Vector3Int direction = Vector3Int.zero;
@@ -103,20 +125,48 @@ public class PlayerMovement : MonoBehaviour
 
         if (direction != Vector3Int.zero)
         {
-            TryMove(direction);
+            ProcessAction(direction);
         }
     }
 
-    private void TryMove(Vector3Int direction)
+    /// <summary>
+    /// Memproses aksi: interaksi dengan objek puzzle atau melangkah ke cell kosong.
+    /// </summary>
+    private void ProcessAction(Vector3Int direction)
     {
-        EnsureGridManager();
+        EnsureDependencies();
+
+        if (gridManager == null)
+        {
+            Debug.LogError("[PlayerMovement] GridManager belum terhubung!");
+            return;
+        }
 
         Vector3Int targetCell = currentCell + direction;
 
-        // Validasi boundary dan tembok
-        if (!gridManager.IsInsideMap(targetCell) || gridManager.HasWallTile(targetCell))
-            return;
+        // 1. Cek apakah cell tujuan ditempati oleh objek puzzle (Rock / Bone)
+        if (occupancyManager != null && occupancyManager.HasPuzzleObject(targetCell))
+        {
+            PuzzleObject puzzleObj = occupancyManager.GetPuzzleObjectAt(targetCell);
+            if (puzzleObj != null)
+            {
+                bool success = puzzleObj.TryInteract(direction);
+                if (success)
+                {
+                    // Player tetap diam di tempat, beri jeda singkat lalu konsumsi 1 langkah
+                    StartCoroutine(ActionDelayRoutine(moveDuration));
+                }
+                return;
+            }
+        }
 
+        // 2. Validasi boundary map dan wall tile
+        if (!gridManager.IsInsideMap(targetCell) || gridManager.HasWallTile(targetCell))
+        {
+            return;
+        }
+
+        // 3. Jalankan perpindahan ke cell target
         StartCoroutine(MoveRoutine(targetCell));
     }
 
@@ -126,7 +176,6 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 startWorldPos = transform.position;
         Vector3 targetWorldPos = gridManager.GetCellCenterWorld(targetCell);
-
         float elapsed = 0f;
 
         while (elapsed < moveDuration)
@@ -140,7 +189,18 @@ public class PlayerMovement : MonoBehaviour
         transform.position = targetWorldPos;
         currentCell = targetCell;
         isMoving = false;
-        OnMoveCompleted?.Invoke();
+
+        // Picu event bahwa langkah berhasil diselesaikan
+        OnPlayerActionCompleted?.Invoke();
+    }
+
+    private IEnumerator ActionDelayRoutine(float duration)
+    {
+        isMoving = true;
+        yield return new WaitForSeconds(duration);
+        isMoving = false;
+
+        OnPlayerActionCompleted?.Invoke();
     }
 
     private void FlipSprite(bool flipX)

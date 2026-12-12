@@ -1,0 +1,1365 @@
+fileFormatVersion: 2
+guid: 3eb987fdd9b0a5e4abc1cb9780b18ea0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6207403392291654833
+    second: rock tiles_0
+  - first:
+      213: -3869555762346228047
+    second: rock tiles_1
+  - first:
+      213: -1859012330291756493
+    second: rock tiles_2
+  - first:
+      213: -282191953067607854
+    second: rock tiles_3
+  - first:
+      213: 6312868965137947890
+    second: rock tiles_4
+  - first:
+      213: 6434202105188132611
+    second: rock tiles_5
+  - first:
+      213: 6949080546888938681
+    second: rock tiles_6
+  - first:
+      213: -5501067889939573514
+    second: rock tiles_7
+  - first:
+      213: 2698291581511873139
+    second: rock tiles_8
+  - first:
+      213: 5984450508901630104
+    second: rock tiles_9
+  - first:
+      213: 905997161093863047
+    second: rock tiles_10
+  - first:
+      213: 5385707375241899352
+    second: rock tiles_11
+  - first:
+      213: 1703296110302247508
+    second: rock tiles_12
+  - first:
+      213: 4449287996666655166
+    second: rock tiles_13
+  - first:
+      213: 7765466588304433701
+    second: rock tiles_14
+  - first:
+      213: 7122122591531188390
+    second: rock tiles_15
+  - first:
+      213: 4523663920670926387
+    second: rock tiles_16
+  - first:
+      213: 6592112169149589751
+    second: rock tiles_17
+  - first:
+      213: -3980152588085998231
+    second: rock tiles_18
+  - first:
+      213: 332203236548863752
+    second: rock tiles_19
+  - first:
+      213: 6783808658730775822
+    second: rock tiles_20
+  - first:
+      213: -502263899512663082
+    second: rock tiles_21
+  - first:
+      213: -3156369533124518670
+    second: rock tiles_22
+  - first:
+      213: -5650470215807756594
+    second: rock tiles_23
+  - first:
+      213: -742349214073467195
+    second: rock tiles_24
+  - first:
+      213: -8316417544208360202
+    second: rock tiles_25
+  - first:
+      213: -33267612688456296
+    second: rock tiles_26
+  - first:
+      213: 2137856053865660463
+    second: rock tiles_27
+  - first:
+      213: -1471308002706513261
+    second: rock tiles_28
+  - first:
+      213: -7653726536707703118
+    second: rock tiles_29
+  - first:
+      213: 773365313323176873
+    second: rock tiles_30
+  - first:
+      213: -3362305549943652352
+    second: rock tiles_31
+  - first:
+      213: -264024417823593133
+    second: rock tiles_32
+  - first:
+      213: 4513147320505975454
+    second: rock tiles_33
+  - first:
+      213: 7759215721474908528
+    second: rock tiles_34
+  - first:
+      213: 2258963439818011525
+    second: rock tiles_35
+  - first:
+      213: -6114416691583531353
+    second: rock tiles_36
+  - first:
+      213: -3456302144521615736
+    second: rock tiles_37
+  - first:
+      213: -7451165143125651628
+    second: rock tiles_38
+  - first:
+      213: -2073126373141519656
+    second: rock tiles_39
+  - first:
+      213: -7919358020724029693
+    second: rock tiles_40
+  - first:
+      213: 3051585242105261459
+    second: rock tiles_41
+  - first:
+      213: 3673457755421352224
+    second: rock tiles_42
+  - first:
+      213: 425387677553496918
+    second: rock tiles_43
+  - first:
+      213: 995283868362115562
+    second: rock tiles_44
+  - first:
+      213: 8511524554532806487
+    second: rock tiles_45
+  - first:
+      213: -6669649060933613628
+    second: rock tiles_46
+  - first:
+      213: -7987828208236812187
+    second: rock tiles_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: rock tiles_0
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 639
+        width: 93
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bc491f3f70252650800000000000000
+      internalID: 6207403392291654833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 628
+        width: 66
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b689c239839c4ac0800000000000000
+      internalID: -3869555762346228047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_2
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 631
+        width: 75
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33283e392267336e0800000000000000
+      internalID: -1859012330291756493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_3
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 631
+        width: 80
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d87eeee9e3751cf0800000000000000
+      internalID: -282191953067607854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_4
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 631
+        width: 67
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fc92a470e0db9750800000000000000
+      internalID: 6312868965137947890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_5
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 637
+        width: 64
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3072fcc89b0ea4950800000000000000
+      internalID: 6434202105188132611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_6
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 632
+        width: 81
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b474e880f7107060800000000000000
+      internalID: 6949080546888938681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_7
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 521
+        width: 95
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f418d666e748a3b0800000000000000
+      internalID: -5501067889939573514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_8
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 512
+        width: 68
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3723170b5e1427520800000000000000
+      internalID: 2698291581511873139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_9
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 523
+        width: 68
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 890ccf6e70a0d0350800000000000000
+      internalID: 5984450508901630104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_10
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 517
+        width: 66
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 786138a2e9fb29c00800000000000000
+      internalID: 905997161093863047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_11
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 513
+        width: 74
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85dae75b250edba40800000000000000
+      internalID: 5385707375241899352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_12
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 514
+        width: 55
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45abed1b9c253a710800000000000000
+      internalID: 1703296110302247508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_13
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 513
+        width: 67
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb1b9b01cdb0fbd30800000000000000
+      internalID: 4449287996666655166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_14
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 415
+        width: 91
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 522ec0708ba74cb60800000000000000
+      internalID: 7765466588304433701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_15
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 413
+        width: 78
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a0400b23ccd6d260800000000000000
+      internalID: 7122122591531188390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_16
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 412
+        width: 73
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33667d25e5847ce30800000000000000
+      internalID: 4523663920670926387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_17
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 413
+        width: 63
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f8e0b16713eb7b50800000000000000
+      internalID: 6592112169149589751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_18
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 413
+        width: 77
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96d48431f48a3c8c0800000000000000
+      internalID: -3980152588085998231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_19
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 414
+        width: 73
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 807eab365193c9400800000000000000
+      internalID: 332203236548863752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_20
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 409
+        width: 79
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e05fddf680ee42e50800000000000000
+      internalID: 6783808658730775822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_21
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 295
+        width: 95
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d39b0ef4a99709f0800000000000000
+      internalID: -502263899512663082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_22
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 289
+        width: 65
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fc5f3ef1a25234d0800000000000000
+      internalID: -3156369533124518670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_23
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 293
+        width: 70
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec69ad4b64f7591b0800000000000000
+      internalID: -5650470215807756594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_24
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 294
+        width: 70
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ce4cdba255a2b5f0800000000000000
+      internalID: -742349214073467195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_25
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 305
+        width: 79
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fc52a94e46269c80800000000000000
+      internalID: -8316417544208360202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_26
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 292
+        width: 61
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 895ed23584fc98ff0800000000000000
+      internalID: -33267612688456296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_27
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 292
+        width: 87
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f20c49f01c03bad10800000000000000
+      internalID: 2137856053865660463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_28
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 124
+        width: 113
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3922d77ba2dd49be0800000000000000
+      internalID: -1471308002706513261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_29
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 207
+        width: 53
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2be7e8b144088c590800000000000000
+      internalID: -7653726536707703118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_30
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 196
+        width: 79
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a39c3ea7ab8bba00800000000000000
+      internalID: 773365313323176873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_31
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 205
+        width: 62
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 000c845aae0b651d0800000000000000
+      internalID: -3362305549943652352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_32
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 198
+        width: 45
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35d689bd03ff55cf0800000000000000
+      internalID: -264024417823593133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_33
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 207
+        width: 59
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e92c3c9839be1ae30800000000000000
+      internalID: 4513147320505975454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_34
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 206
+        width: 56
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 071632ea6954eab60800000000000000
+      internalID: 7759215721474908528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_35
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 130
+        width: 57
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58372fea743795f10800000000000000
+      internalID: 2258963439818011525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_36
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 128
+        width: 64
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a6c1712a6a352ba0800000000000000
+      internalID: -6114416691583531353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_37
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 127
+        width: 58
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8864e57038fb800d0800000000000000
+      internalID: -3456302144521615736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_38
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 128
+        width: 61
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45f0931c7c4289890800000000000000
+      internalID: -7451165143125651628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_39
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 130
+        width: 57
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d2e76a2c86ca33e0800000000000000
+      internalID: -2073126373141519656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_40
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 122
+        width: 99
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3078a95b6d9c81290800000000000000
+      internalID: -7919358020724029693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_41
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 28
+        width: 74
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39d22851c98695a20800000000000000
+      internalID: 3051585242105261459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_42
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 26
+        width: 73
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0212b41ad5ebaf230800000000000000
+      internalID: 3673457755421352224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_43
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 29
+        width: 67
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6539764c6d747e500800000000000000
+      internalID: 425387677553496918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_44
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 31
+        width: 62
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae98660b765ffcd00800000000000000
+      internalID: 995283868362115562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_45
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 38
+        width: 59
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75f51f18c720f1670800000000000000
+      internalID: 8511524554532806487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_46
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 31
+        width: 69
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c7c8823485a073a0800000000000000
+      internalID: -6669649060933613628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rock tiles_47
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 24
+        width: 84
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5682331e098852190800000000000000
+      internalID: -7987828208236812187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      rock tiles_0: 6207403392291654833
+      rock tiles_1: -3869555762346228047
+      rock tiles_10: 905997161093863047
+      rock tiles_11: 5385707375241899352
+      rock tiles_12: 1703296110302247508
+      rock tiles_13: 4449287996666655166
+      rock tiles_14: 7765466588304433701
+      rock tiles_15: 7122122591531188390
+      rock tiles_16: 4523663920670926387
+      rock tiles_17: 6592112169149589751
+      rock tiles_18: -3980152588085998231
+      rock tiles_19: 332203236548863752
+      rock tiles_2: -1859012330291756493
+      rock tiles_20: 6783808658730775822
+      rock tiles_21: -502263899512663082
+      rock tiles_22: -3156369533124518670
+      rock tiles_23: -5650470215807756594
+      rock tiles_24: -742349214073467195
+      rock tiles_25: -8316417544208360202
+      rock tiles_26: -33267612688456296
+      rock tiles_27: 2137856053865660463
+      rock tiles_28: -1471308002706513261
+      rock tiles_29: -7653726536707703118
+      rock tiles_3: -282191953067607854
+      rock tiles_30: 773365313323176873
+      rock tiles_31: -3362305549943652352
+      rock tiles_32: -264024417823593133
+      rock tiles_33: 4513147320505975454
+      rock tiles_34: 7759215721474908528
+      rock tiles_35: 2258963439818011525
+      rock tiles_36: -6114416691583531353
+      rock tiles_37: -3456302144521615736
+      rock tiles_38: -7451165143125651628
+      rock tiles_39: -2073126373141519656
+      rock tiles_4: 6312868965137947890
+      rock tiles_40: -7919358020724029693
+      rock tiles_41: 3051585242105261459
+      rock tiles_42: 3673457755421352224
+      rock tiles_43: 425387677553496918
+      rock tiles_44: 995283868362115562
+      rock tiles_45: 8511524554532806487
+      rock tiles_46: -6669649060933613628
+      rock tiles_47: -7987828208236812187
+      rock tiles_5: 6434202105188132611
+      rock tiles_6: 6949080546888938681
+      rock tiles_7: -5501067889939573514
+      rock tiles_8: 2698291581511873139
+      rock tiles_9: 5984450508901630104
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
