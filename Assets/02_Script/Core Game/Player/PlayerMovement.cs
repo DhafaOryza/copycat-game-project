@@ -135,38 +135,29 @@ public class PlayerMovement : MonoBehaviour
     private void ProcessAction(Vector3Int direction)
     {
         EnsureDependencies();
-
-        if (gridManager == null)
-        {
-            Debug.LogError("[PlayerMovement] GridManager belum terhubung!");
-            return;
-        }
-
         Vector3Int targetCell = currentCell + direction;
 
-        // 1. Cek apakah cell tujuan ditempati oleh objek puzzle (Rock / Bone)
         if (occupancyManager != null && occupancyManager.HasPuzzleObject(targetCell))
         {
             PuzzleObject puzzleObj = occupancyManager.GetPuzzleObjectAt(targetCell);
-            if (puzzleObj != null)
+            if (puzzleObj is PushableObject pushable)
             {
-                bool success = puzzleObj.TryInteract(direction);
+                bool success = pushable.TryInteract(direction);
                 if (success)
-                {
-                    // Player tetap diam di tempat, beri jeda singkat lalu konsumsi 1 langkah
-                    StartCoroutine(ActionDelayRoutine(moveDuration));
-                }
+                    StartCoroutine(WaitForPushRoutine(pushable));
+
                 return;
             }
-        }
 
-        // 2. Validasi boundary map dan wall tile
-        if (!gridManager.IsInsideMap(targetCell) || gridManager.HasWallTile(targetCell))
-        {
+            bool otherSuccess = puzzleObj.TryInteract(direction);
+            if (otherSuccess) 
+                OnPlayerActionCompleted?.Invoke();
+
             return;
         }
 
-        // 3. Jalankan perpindahan ke cell target
+        if (!gridManager.IsInsideMap(targetCell) || gridManager.HasWallTile(targetCell)) return;
+
         StartCoroutine(MoveRoutine(targetCell));
     }
 
@@ -190,14 +181,17 @@ public class PlayerMovement : MonoBehaviour
         currentCell = targetCell;
         isMoving = false;
 
-        // Picu event bahwa langkah berhasil diselesaikan
         OnPlayerActionCompleted?.Invoke();
     }
 
-    private IEnumerator ActionDelayRoutine(float duration)
+    private IEnumerator WaitForPushRoutine(PushableObject pushable)
     {
         isMoving = true;
-        yield return new WaitForSeconds(duration);
+        yield return null;
+
+        while (pushable != null && pushable.IsPushing)
+            yield return null;
+
         isMoving = false;
 
         OnPlayerActionCompleted?.Invoke();

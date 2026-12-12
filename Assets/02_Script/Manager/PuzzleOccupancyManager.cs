@@ -2,8 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Bertanggung jawab mencatat objek puzzle yang menempati cell grid.
-/// Komponen biasa tanpa Singleton (diakses melalui GameManager.Instance.OccupancyManager).
+/// Bertanggung jawab mencatat dan menyinkronkan objek puzzle yang menempati cell grid.
 /// </summary>
 public class PuzzleOccupancyManager : MonoBehaviour
 {
@@ -40,11 +39,32 @@ public class PuzzleOccupancyManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Memindahkan registrasi objek dari cell lama ke cell baru secara bersih dan atomik.
+    /// Menjamin tidak ada data occupancy lama yang tertinggal.
+    /// </summary>
     public void UpdatePosition(PuzzleObject obj, Vector3Int fromCell, Vector3Int toCell)
     {
         if (occupiedCells.TryGetValue(fromCell, out var currentObj) && currentObj == obj)
         {
             occupiedCells.Remove(fromCell);
+        }
+        List<Vector3Int> staleKeys = null;
+        foreach (var kvp in occupiedCells)
+        {
+            if (kvp.Value == obj && kvp.Key != toCell)
+            {
+                if (staleKeys == null) staleKeys = new List<Vector3Int>();
+                staleKeys.Add(kvp.Key);
+            }
+        }
+
+        if (staleKeys != null)
+        {
+            for (int i = 0; i < staleKeys.Count; i++)
+            {
+                occupiedCells.Remove(staleKeys[i]);
+            }
         }
 
         occupiedCells[toCell] = obj;
