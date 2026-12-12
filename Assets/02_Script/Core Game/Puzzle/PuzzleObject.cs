@@ -55,5 +55,5 @@ public abstract class PuzzleObject : MonoBehaviour
     /// Dipanggil ketika Player mendorong atau berinteraksi ke arah objek ini.
     /// Mengembalikan true jika aksi berhasil (mengonsumsi langkah), false jika ditolak.
     /// </summary>
-    public abstract bool TryInteract(Vector3Int direction);
+    public abstract InteractionResult TryInteract(Vector3Int direction);
 }

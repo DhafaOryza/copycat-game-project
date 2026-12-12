@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class DestructibleObstacle : PuzzleObject
 {
-    public override bool TryInteract(Vector3Int direction)
+    public override InteractionResult TryInteract(Vector3Int direction)
     {
         EnsureDependencies();
 
@@ -10,6 +10,6 @@ public class DestructibleObstacle : PuzzleObject
             occupancyManager.Unregister(currentCell);
 
         Destroy(gameObject);
-        return true;
+        return InteractionResult.Success;
     }
 }

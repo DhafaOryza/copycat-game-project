@@ -14,25 +14,23 @@ public class PushableObject : PuzzleObject
     private bool isPushing = false;
     public bool IsPushing => isPushing;
 
-    public override bool TryInteract(Vector3Int direction)
+    public override InteractionResult TryInteract(Vector3Int direction)
     {
-        if (isPushing) return false;
+        if (isPushing) return InteractionResult.Rejected;
 
         EnsureDependencies();
 
-        if (gridManager == null || occupancyManager == null) return false;
+        if (gridManager == null || occupancyManager == null) return InteractionResult.Rejected;
         Vector3Int targetCell = currentCell + direction;
-        if (!gridManager.IsInsideMap(targetCell))
-            return false;
 
-        if (gridManager.HasWallTile(targetCell))
-            return false;
+        bool isBlocked = !gridManager.IsInsideMap(targetCell) 
+                        || gridManager.HasWallTile(targetCell) 
+                        || occupancyManager.IsCellOccupied(targetCell);
 
-        if (occupancyManager.IsCellOccupied(targetCell))
-            return false;
+        if (isBlocked) return InteractionResult.Blocked;
 
         StartCoroutine(PushRoutine(targetCell));
-        return true;
+        return InteractionResult.Success;
     }
 
     private IEnumerator PushRoutine(Vector3Int targetCell)

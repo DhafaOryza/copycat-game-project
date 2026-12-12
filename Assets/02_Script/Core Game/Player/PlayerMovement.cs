@@ -3,16 +3,12 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Mengatur pergerakan Player berbasis grid 4 arah (Up, Down, Left, Right)
-/// dan menangani interaksi dengan objek puzzle.
-/// Mengambil dependensi dari Inspector atau GameManager.Instance.
+/// Mengatur pergerakan Player berbasis grid 4 arah, interaksi objek, dan animasi Player Bump saat terhalang.
 /// </summary>
 public class PlayerMovement : MonoBehaviour
 {
-    // Event aksi berhasil (melangkah, mendorong batu, atau menghancurkan rintangan)
     public event Action OnPlayerActionCompleted;
 
-    // Alias kompatibilitas jika ada sistem yang mendengarkan OnMoveCompleted
     public event Action OnMoveCompleted
     {
         add => OnPlayerActionCompleted += value;
@@ -20,18 +16,24 @@ public class PlayerMovement : MonoBehaviour
     }
 
     [Header("Dependencies")]
-    [Tooltip("Referensi ke PuzzleGridManager. Jika kosong, akan mengambil dari GameManager.")]
     [SerializeField] private PuzzleGridManager gridManager;
-
-    [Tooltip("Referensi ke PuzzleOccupancyManager. Jika kosong, akan mengambil dari GameManager.")]
     [SerializeField] private PuzzleOccupancyManager occupancyManager;
 
     [Header("Movement Settings")]
     [Tooltip("Durasi perpindahan antar-cell dalam detik.")]
     [SerializeField] private float moveDuration = 0.12f;
 
+    [Header("Bump Settings")]
+    [Tooltip("Jarak hentakan bump Player saat menabrak rintangan.")]
+    [SerializeField] private float bumpDistance = 0.2f;
+
+    [Tooltip("Total durasi animasi bump (maju lalu kembali).")]
+    [SerializeField] private float bumpDuration = 0.10f;
+
+    [Tooltip("Transform visual Player jika ingin animasi bump hanya menggeser visual child (opsional).")]
+    [SerializeField] private Transform visualTransform;
+
     [Header("Visual (Optional)")]
-    [Tooltip("SpriteRenderer Player untuk membalik arah hadap (Flip X).")]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     private Vector3Int currentCell;
@@ -49,24 +51,16 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        // Tolak input jika Player sedang freeze atau sedang dalam proses perpindahan
         if (!isInputEnabled || isMoving) return;
 
         HandleInput();
     }
 
-    /// <summary>
-    /// Mengaktifkan atau menonaktifkan input kontrol pemain (digunakan saat freeze/respawn).
-    /// </summary>
     public void SetInputEnabled(bool isEnabled)
     {
         isInputEnabled = isEnabled;
     }
 
-    /// <summary>
-    /// Memindahkan Player secara instan ke posisi tertentu tanpa interpolasi.
-    /// Tidak memicu event OnPlayerActionCompleted dan tidak mengurangi counter langkah.
-    /// </summary>
     public void TeleportTo(Vector3 worldPosition)
     {
         EnsureDependencies();
@@ -83,11 +77,11 @@ public class PlayerMovement : MonoBehaviour
         {
             transform.position = worldPosition;
         }
+
+        if (visualTransform != null)
+            visualTransform.localPosition = Vector3.zero;
     }
 
-    /// <summary>
-    /// Menjamin dependensi manager terisi, baik via Inspector maupun GameManager.
-    /// </summary>
     private void EnsureDependencies()
     {
         if (GameManager.Instance != null)
@@ -97,9 +91,6 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Membaca input keyboard diskrit 4 arah kardinal.
-    /// </summary>
     private void HandleInput()
     {
         Vector3Int direction = Vector3Int.zero;
@@ -124,40 +115,54 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if (direction != Vector3Int.zero)
-        {
             ProcessAction(direction);
-        }
     }
 
-    /// <summary>
-    /// Memproses aksi: interaksi dengan objek puzzle atau melangkah ke cell kosong.
-    /// </summary>
     private void ProcessAction(Vector3Int direction)
     {
         EnsureDependencies();
-        Vector3Int targetCell = currentCell + direction;
 
+        if (gridManager == null) return;
+
+        Vector3Int targetCell = currentCell + direction;
         if (occupancyManager != null && occupancyManager.HasPuzzleObject(targetCell))
         {
             PuzzleObject puzzleObj = occupancyManager.GetPuzzleObjectAt(targetCell);
-            if (puzzleObj is PushableObject pushable)
+            if (puzzleObj != null)
             {
-                bool success = pushable.TryInteract(direction);
-                if (success)
-                    StartCoroutine(WaitForPushRoutine(pushable));
+                InteractionResult result = puzzleObj.TryInteract(direction);
 
-                return;
+                switch (result)
+                {
+                    case InteractionResult.Success:
+                        if (puzzleObj is PushableObject pushable)
+                        {
+                            StartCoroutine(WaitForPushRoutine(pushable));
+                        }
+                        else
+                        {
+                            OnPlayerActionCompleted?.Invoke();
+                        }
+                        return;
+
+                    case InteractionResult.Blocked:
+                        StartCoroutine(BumpRoutine(direction));
+                        return;
+
+                    case InteractionResult.Rejected:
+                        return;
+                }
             }
+        }
 
-            bool otherSuccess = puzzleObj.TryInteract(direction);
-            if (otherSuccess) 
-                OnPlayerActionCompleted?.Invoke();
-
+        if (gridManager.HasWallTile(targetCell))
+        {
+            StartCoroutine(BumpRoutine(direction));
             return;
         }
 
-        if (!gridManager.IsInsideMap(targetCell) || gridManager.HasWallTile(targetCell)) return;
-
+        if (!gridManager.IsInsideMap(targetCell))
+            return;
         StartCoroutine(MoveRoutine(targetCell));
     }
 
@@ -184,13 +189,71 @@ public class PlayerMovement : MonoBehaviour
         OnPlayerActionCompleted?.Invoke();
     }
 
+    /// <summary>
+    /// Animasi hentakan Player ke arah penghalang lalu kembali ke posisi awal.
+    /// </summary>
+    private IEnumerator BumpRoutine(Vector3Int direction)
+    {
+        isMoving = true;
+
+        bool useVisual = (visualTransform != null);
+        Transform animTransform = useVisual ? visualTransform : transform;
+
+        Vector3 originPos = useVisual ? Vector3.zero : gridManager.GetCellCenterWorld(currentCell);
+        Vector3 bumpOffset = new Vector3(direction.x, direction.y, 0f) * bumpDistance;
+        Vector3 targetBumpPos = originPos + bumpOffset;
+
+        float halfDuration = bumpDuration * 0.5f;
+        float elapsed = 0f;
+
+        while (elapsed < halfDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / halfDuration);
+
+            if (useVisual)
+                animTransform.localPosition = Vector3.Lerp(originPos, targetBumpPos, t);
+            else
+                animTransform.position = Vector3.Lerp(originPos, targetBumpPos, t);
+
+            yield return null;
+        }
+
+        elapsed = 0f;
+
+        while (elapsed < halfDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / halfDuration);
+
+            if (useVisual)
+                animTransform.localPosition = Vector3.Lerp(targetBumpPos, originPos, t);
+            else
+                animTransform.position = Vector3.Lerp(targetBumpPos, originPos, t);
+
+            yield return null;
+        }
+
+        // Kunci posisi akhir tepat di titik awal (snap)
+        if (useVisual)
+            animTransform.localPosition = originPos;
+        else
+            animTransform.position = gridManager.GetCellCenterWorld(currentCell);
+
+        isMoving = false;
+        OnPlayerActionCompleted?.Invoke();
+    }
+
     private IEnumerator WaitForPushRoutine(PushableObject pushable)
     {
         isMoving = true;
+
         yield return null;
 
         while (pushable != null && pushable.IsPushing)
+        {
             yield return null;
+        }
 
         isMoving = false;
 
