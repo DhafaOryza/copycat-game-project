@@ -4,13 +4,13 @@ using UnityEngine;
 
 /// <summary>
 /// Handles the logical grid map and executes grid-based movement.
-/// Satu sel = satu entity (untuk saat ini).
 /// </summary>
 [DefaultExecutionOrder(-100)]
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
 
+    [Header("Grid Settings")]
     [SerializeField] private float _gridSize = 1f;
     [SerializeField] private float _moveDuration = 0.15f;
     [SerializeField] private Vector2 _gridOrigin = new Vector2(0.5f, 0.5f);
@@ -58,7 +58,7 @@ public class LevelManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Registers semua entity di scene ke grid dictionary.
+    /// Registers all entities in the scene into the logical grid dictionary.
     /// </summary>
     private void InitializeGrid()
     {
@@ -70,22 +70,22 @@ public class LevelManager : MonoBehaviour
             PrepareEntityForGrid(entity);
 
             Vector2Int pos = WorldToGridPosition(entity.transform.position);
-            entity.transform.position = GridToWorldPosition(pos); // snap ke center cell
+            entity.transform.position = GridToWorldPosition(pos); // Snap to cell center
             entity.SetGridPosition(pos);
 
-            if (_grid.ContainsKey(pos))
+            if (!_grid.ContainsKey(pos))
             {
-                Debug.LogWarning($"Grid cell {pos} sudah diisi oleh {_grid[pos].name}, " +
-                                 $"{entity.name} diabaikan (1 entity per cell).");
-                continue;
+                _grid[pos] = entity;
             }
-
-            _grid[pos] = entity;
+            else
+            {
+                Debug.LogWarning($"Grid cell {pos} is already occupied. {entity.name} ignored.");
+            }
         }
     }
 
     /// <summary>
-    /// Ensures physics tidak melawan grid-based movement.
+    /// Ensures physics does not fight grid-based movement.
     /// </summary>
     private static void PrepareEntityForGrid(EntityBase entity)
     {
@@ -108,7 +108,7 @@ public class LevelManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Coba gerakkan entity ke arah `direction`. Gagal kalau sel target terisi.
+    /// Attempts to move an entity in a specific direction. Fails if the target cell is occupied.
     /// </summary>
     public bool TryMove(EntityBase entity, Vector2Int direction)
     {
@@ -117,7 +117,7 @@ public class LevelManager : MonoBehaviour
         Vector2Int targetPos = entity.GridPosition + direction;
 
         if (_grid.TryGetValue(targetPos, out var occupant) && occupant != entity)
-            return false; // sel target sudah ada entity lain
+            return false; // Target cell is occupied
 
         StartCoroutine(ExecuteMove(entity, targetPos));
         return true;

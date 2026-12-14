@@ -1,15 +1,19 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using TMPro; // Add this for TextMeshPro
 
 public class PlayerUI : MonoBehaviour
 {
     public static PlayerUI Instance { get; private set; }
 
-    [Header("Subsystem UI Elements")]
+    [Header("References")]
     [SerializeField] private OxygenUI _oxygenUI;
-
-    [Header("Panels")]
     [SerializeField] private GameObject _gameOverPanel;
+    
+    [Header("Health UI")]
+    [SerializeField] private TextMeshProUGUI _healthText; // Assign a TextMeshProUGUI here
+
+    private EntityPlayer _player;
 
     private void Awake()
     {
@@ -24,26 +28,32 @@ public class PlayerUI : MonoBehaviour
     private void Start()
     {
         Initialize();
+        _player = FindFirstObjectByType<EntityPlayer>();
     }
 
+    private void Update()
+    {
+        if (_player != null && _healthText != null)
+        {
+            _healthText.text = $"HP: {_player.CurrentHealth} / {_player.MaxHealth}";
+        }
+    }
+
+    /// <summary>
+    /// Initializes UI subsystems dynamically.
+    /// </summary>
     public void Initialize()
     {
-        // Cari OxygenUI di dalam Canvas jika belum di-assign
         if (_oxygenUI == null) 
             _oxygenUI = GetComponentInChildren<OxygenUI>(true);
 
-        // Inisialisasi Subsystem
         if (_oxygenUI != null) 
             _oxygenUI.Initialize();
 
-        // Sembunyikan Game Over Panel di awal permainan
         if (_gameOverPanel != null) 
             _gameOverPanel.SetActive(false);
     }
 
-    /// <summary>
-    /// Dipanggil oleh GameManager saat player mati.
-    /// </summary>
     public void ShowGameOver()
     {
         if (_gameOverPanel != null)
@@ -52,12 +62,8 @@ public class PlayerUI : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Fungsi untuk me-restart level (bisa dipasang di Button GameOverPanel).
-    /// </summary>
     public void RestartLevel()
     {
-        // Pastikan waktu kembali normal sebelum reload scene
         Time.timeScale = 1f; 
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }

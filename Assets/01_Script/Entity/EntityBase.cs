@@ -40,13 +40,12 @@ public abstract class EntityBase : MonoBehaviour
             yield return null;
         }
 
-        // Snap exact supaya tidak ada floating point drift
+        // Snap to exact position to eliminate floating point drift
         SetWorldPosition(targetWorldPos);
     }
 
     /// <summary>
-    /// Sync ke Transform sekaligus Rigidbody2D agar physics step tidak
-    /// "menarik balik" object ke posisi sebelumnya.
+    /// Synchronizes the Transform and Rigidbody2D to prevent physics from pulling the entity back.
     /// </summary>
     protected void SetWorldPosition(Vector2 position)
     {

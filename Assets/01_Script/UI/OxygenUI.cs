@@ -5,7 +5,6 @@ using TMPro;
 public class OxygenUI : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private EntityPlayer _player;
     [SerializeField] private Image _oxygenFillImage;
     [SerializeField] private TextMeshProUGUI _oxygenText;
 
@@ -14,54 +13,39 @@ public class OxygenUI : MonoBehaviour
     [SerializeField] private Color _warningColor = Color.yellow;
     [SerializeField] private Color _dangerColor = Color.red;
 
+    private OxygenSource _oxygenSource;
+
     public void Initialize()
     {
-        // Cari player otomatis jika belum di-assign di Inspector
-        if (_player == null)
+        if (_oxygenSource == null)
         {
-            _player = FindFirstObjectByType<EntityPlayer>();
-        }
-
-        if (_player == null)
-        {
-            Debug.LogWarning("[OxygenUI] EntityPlayer tidak ditemukan di scene!");
+            _oxygenSource = FindFirstObjectByType<OxygenSource>();
         }
     }
 
     private void Update()
     {
-        if (_player == null || _oxygenFillImage == null) return;
+        if (_oxygenSource == null || _oxygenFillImage == null) return;
 
-        // Hitung persentase oksigen (0.0 sampai 1.0)
-        float oxygenPercent = _player.CurrentOxygen / _player.MaxOxygen;
+        float oxygenPercent = _oxygenSource.CurrentOxygen / _oxygenSource.MaxOxygen;
         
-        // Update Fill Amount pada Image
         _oxygenFillImage.fillAmount = oxygenPercent;
 
-        // Update Text persentase
         if (_oxygenText != null)
         {
             _oxygenText.text = $"{oxygenPercent * 100:F0}%";
         }
 
-        // Ubah warna bar berdasarkan status
-        if (_player.IsDead)
+        if (!_oxygenSource.IsTethered || _oxygenSource.CurrentOxygen <= 0f)
         {
-            _oxygenFillImage.color = Color.black;
-        }
-        else if (!_player.IsTethered)
-        {
-            // Jika tali putus, warnanya merah
             _oxygenFillImage.color = _dangerColor;
         }
         else if (oxygenPercent < 0.3f)
         {
-            // Jika oksigen sekarat (di bawah 30%), kuning
             _oxygenFillImage.color = _warningColor;
         }
         else
         {
-            // Normal
             _oxygenFillImage.color = _safeColor;
         }
     }
