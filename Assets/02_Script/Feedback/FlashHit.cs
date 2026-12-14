@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -6,7 +6,9 @@ public class FlashHit : MonoBehaviour
 {
     [Header("Flash Settings")]
     [SerializeField] private Color flashColor = Color.white;
-    [SerializeField] private float flashDuration = 0.1f;
+    [SerializeField] private float flashDuration = 0.08f;
+    [Range(0f, 1f)]
+    [SerializeField] private float blend = 1f;
 
     private SpriteRenderer spriteRenderer;
     private Color originalColor;
@@ -34,8 +36,21 @@ public class FlashHit : MonoBehaviour
 
     private IEnumerator FlashRoutine()
     {
-        spriteRenderer.color = flashColor;
-        yield return new WaitForSecondsRealtime(flashDuration);
+        // snap to hit color then ease back (feels snappier than flat hold)
+        Color hitColor = Color.Lerp(originalColor, flashColor, blend);
+        spriteRenderer.color = hitColor;
+
+        float elapsed = 0f;
+        float dur = Mathf.Max(0.01f, flashDuration);
+        while (elapsed < dur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / dur);
+            // quick fade out
+            spriteRenderer.color = Color.Lerp(hitColor, originalColor, t * t);
+            yield return null;
+        }
+
         spriteRenderer.color = originalColor;
         flashCoroutine = null;
     }

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace _02_Script.CoreGame.Entity.Player
 {
@@ -48,9 +48,13 @@ namespace _02_Script.CoreGame.Entity.Player
             if (playerCollider == null) playerCollider = GetComponentInChildren<Collider2D>();
             if (visualRenderer == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
 
-            if (groundCheckPoint == null && visualRenderer != null)
+            if (groundCheckPoint == null)
             {
-                Transform foundCheck = visualRenderer.transform.Find("GroundCheck");
+                // Prefer searching under the body (rb) hierarchy; Graphic is a sibling in the new setup.
+                Transform body = rb != null ? rb.transform : transform;
+                Transform foundCheck = body.Find("GroundCheck");
+                if (foundCheck == null && visualRenderer != null)
+                    foundCheck = visualRenderer.transform.Find("GroundCheck");
                 if (foundCheck != null) groundCheckPoint = foundCheck;
             }
 
@@ -129,8 +133,8 @@ namespace _02_Script.CoreGame.Entity.Player
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = IsGrounded ? Color.green : Color.red;
-            Vector3 checkPos = groundCheckPoint != null 
-                ? groundCheckPoint.position 
+            Vector3 checkPos = groundCheckPoint != null
+                ? groundCheckPoint.position
                 : (rb != null ? (Vector3)rb.position + Vector3.down * 0.9f : transform.position);
             Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
         }
