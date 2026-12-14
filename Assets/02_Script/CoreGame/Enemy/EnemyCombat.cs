@@ -1,4 +1,5 @@
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyMovement))]
@@ -46,26 +47,19 @@ public class EnemyCombat : MonoBehaviour
     private void Update()
     {
         if (cooldownTimer > 0f)
-        {
             cooldownTimer -= Time.deltaTime;
-        }
 
-        // Cek trigger serangan jika sedang tidak menyerang dan cooldown sudah habis
-        if (!IsAttacking && cooldownTimer <= 0f && movement.TargetPlayer != null)
-        {
-            if (movement.DistanceToPlayer <= attackRange)
-            {
+        if (!IsAttacking && cooldownTimer <= 0f && movement.HasTarget)
+            if (movement.DistanceToTarget <= attackRange)
                 StartAttack();
-            }
-        }
+        
     }
 
     private void StartAttack()
     {
         if (attackCoroutine != null)
-        {
             StopCoroutine(attackCoroutine);
-        }
+
         attackCoroutine = StartCoroutine(ExecuteAttackRoutine());
     }
 
@@ -86,6 +80,7 @@ public class EnemyCombat : MonoBehaviour
         Debug.Log("[EnemyCombat] Enemy mengeksekusi serangan ke arah Player!");
 
         yield return new WaitForSeconds(attackDuration);
+        
         if (visualRenderer != null)
         {
             visualRenderer.color = normalColor;

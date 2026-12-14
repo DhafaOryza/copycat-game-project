@@ -1,5 +1,4 @@
 using UnityEngine;
-using _02_Script.CoreGame.Player;
 
 [DisallowMultipleComponent]
 public class EnemyMovement : MonoBehaviour
@@ -11,25 +10,30 @@ public class EnemyMovement : MonoBehaviour
     [Tooltip("Referensi SpriteRenderer pada child Visual.")]
     [SerializeField] private SpriteRenderer visualRenderer;
 
-    [Header("Targeting & Ranges")]
-    [Tooltip("Target Player. Jika kosong, akan otomatis dicari via Tag 'Player' atau PlayerMovement.")]
-    [SerializeField] private Transform targetPlayer;
+    [Header("Layer-Based Target Detection")]
+    [Tooltip("Layer target yang akan dideteksi (misal: Player Layer).")]
+    [SerializeField] private LayerMask targetLayer;
 
-    [Tooltip("Jarak deteksi maksimal untuk mulai mengejar Player.")]
+    [Tooltip("Jarak deteksi maksimal untuk mencari target.")]
     [SerializeField] private float detectionRange = 12f;
 
-    [Tooltip("Jarak berhenti saat mendekati Player (harus selaras dengan Attack Range).")]
+    [Tooltip("Jarak berhenti saat mendekati target (selaras dengan Attack Range).")]
     [SerializeField] private float stopDistance = 1.6f;
 
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 4.5f;
 
-    public bool IsPlayerDetected { get; private set; }
-    public float DistanceToPlayer { get; private set; } = Mathf.Infinity;
+    // Target tracking
+    private Transform currentTarget;
+
+    // Properti publik untuk dibaca oleh EnemyCombat
+    public bool HasTarget => currentTarget != null;
+    public float DistanceToTarget { get; private set; } = Mathf.Infinity;
     public int FacingDirection { get; private set; } = 1; // 1 = Kanan, -1 = Kiri
     public bool CanMove { get; set; } = true;
     public SpriteRenderer VisualRenderer => visualRenderer;
-    public Transform TargetPlayer => targetPlayer;
+    public Transform CurrentTarget => currentTarget;
+
     private Vector2 Velocity
     {
 #if UNITY_6000_0_OR_NEWER
@@ -43,7 +47,6 @@ public class EnemyMovement : MonoBehaviour
 
     private void Awake()
     {
-        // Ambil referensi dari child Visual jika belum di-assign di Inspector
         if (rb == null) rb = GetComponentInChildren<Rigidbody2D>();
         if (visualRenderer == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
 
@@ -57,66 +60,56 @@ public class EnemyMovement : MonoBehaviour
         }
     }
 
-    private void Start()
-    {
-        // Cari target Player jika field di Inspector kosong
-        if (targetPlayer == null)
-        {
-            // 1. Cari via Tag "Player"
-            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null)
-            {
-                targetPlayer = playerObj.transform;
-            }
-            else
-            {
-                // 2. Fallback: Cari via komponen PlayerMovement dari namespace Anda
-                PlayerMovement playerComp = FindAnyObjectByType<PlayerMovement>();
-                if (playerComp != null)
-                {
-                    targetPlayer = playerComp.transform;
-                }
-            }
-        }
-    }
-
     private void Update()
     {
-        if (targetPlayer == null) return;
-
-        // Hitung jarak ke Player berdasarkan posisi child Visual
         Vector2 currentPos = rb != null ? rb.position : (Vector2)transform.position;
-        DistanceToPlayer = Vector2.Distance(currentPos, targetPlayer.position);
-        IsPlayerDetected = DistanceToPlayer <= detectionRange;
 
-        // Perbarui arah hadap menghadap posisi Player
-        if (IsPlayerDetected)
+        DetectTarget(currentPos);
+        if (HasTarget)
         {
-            float directionX = targetPlayer.position.x - currentPos.x;
+            DistanceToTarget = Vector2.Distance(currentPos, currentTarget.position);
+            if (DistanceToTarget > detectionRange * 1.2f)
+            {
+                currentTarget = null;
+                DistanceToTarget = Mathf.Infinity;
+                return;
+            }
+
+            float directionX = currentTarget.position.x - currentPos.x;
             if (Mathf.Abs(directionX) > 0.05f)
             {
                 UpdateFacingDirection(directionX > 0 ? 1 : -1);
             }
         }
+        else
+        {
+            DistanceToTarget = Mathf.Infinity;
+        }
     }
 
     private void FixedUpdate()
     {
-        if (rb == null || targetPlayer == null) return;
+        if (rb == null) return;
 
         Vector2 currentPos = rb.position;
-
-        // Hanya bergerak jika CanMove = true, terdeteksi, dan belum masuk stopDistance
-        if (CanMove && IsPlayerDetected && DistanceToPlayer > stopDistance)
+        if (CanMove && HasTarget && DistanceToTarget > stopDistance)
         {
-            float directionX = (targetPlayer.position.x > currentPos.x) ? 1f : -1f;
+            float directionX = (currentTarget.position.x > currentPos.x) ? 1f : -1f;
             Velocity = new Vector2(directionX * moveSpeed, Velocity.y);
         }
         else
         {
-            // Hentikan pergerakan horizontal
             Velocity = new Vector2(0f, Velocity.y);
         }
+    }
+
+    private void DetectTarget(Vector2 currentPos)
+    {
+        // Query fisika mendeteksi collider yang berada di targetLayer
+        Collider2D hit = Physics2D.OverlapCircle(currentPos, detectionRange, targetLayer);
+
+        if (hit != null)
+            currentTarget = hit.transform;
     }
 
     public void StopImmediately()
@@ -140,11 +133,11 @@ public class EnemyMovement : MonoBehaviour
     {
         Vector3 center = rb != null ? rb.transform.position : transform.position;
 
-        // Kuning: Detection Range
+        // Deteksi (Kuning)
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(center, detectionRange);
 
-        // Merah: Stop / Attack Distance
+        // Berhenti / Attack Distance (Merah)
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(center, stopDistance);
     }

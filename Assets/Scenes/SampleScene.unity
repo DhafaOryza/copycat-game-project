@@ -269,7 +269,7 @@ GameObject:
   - component: {fileID: 447703541}
   - component: {fileID: 447703540}
   - component: {fileID: 447703539}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -587,7 +587,7 @@ GameObject:
   - component: {fileID: 1513774672}
   - component: {fileID: 1513774671}
   - component: {fileID: 1513774673}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -741,7 +741,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1604450161}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: GroundCheck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -775,7 +775,7 @@ GameObject:
   - component: {fileID: 1876272805}
   - component: {fileID: 1876272804}
   - component: {fileID: 1876272803}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -932,7 +932,7 @@ GameObject:
   - component: {fileID: 1920232997}
   - component: {fileID: 1920232999}
   - component: {fileID: 1920232998}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: Enemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -987,7 +987,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   rb: {fileID: 1513774671}
   visualRenderer: {fileID: 1513774672}
-  targetPlayer: {fileID: 447703538}
+  targetLayer:
+    serializedVersion: 2
+    m_Bits: 4096
   detectionRange: 12
   stopDistance: 1.6
   moveSpeed: 4.5
