@@ -223,6 +223,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &310994025
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 310994027}
+  - component: {fileID: 310994026}
+  m_Layer: 0
+  m_Name: Game Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &310994026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 310994025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56a71132cfcd91163a492fdc191e9799, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+--- !u!4 &310994027
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 310994025}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 929.1941, y: 940.10815, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &540517706
 GameObject:
   m_ObjectHideFlags: 0
@@ -604,6 +648,7 @@ GameObject:
   - component: {fileID: 838433170}
   - component: {fileID: 838433172}
   - component: {fileID: 838433171}
+  - component: {fileID: 838433173}
   m_Layer: 5
   m_Name: Oxygen UI
   m_TagString: Untagged
@@ -670,6 +715,24 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 838433169}
   m_CullTransparentMesh: 1
+--- !u!114 &838433173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 838433169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 628da5e2fa371ca2e825ef473b621813, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
+  _player: {fileID: 1360910477}
+  _oxygenFillImage: {fileID: 603832549}
+  _oxygenText: {fileID: 2022087103}
+  _safeColor: {r: 0, g: 1, b: 1, a: 1}
+  _warningColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  _dangerColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1 &1027844182
 GameObject:
   m_ObjectHideFlags: 0
@@ -729,7 +792,7 @@ GameObject:
   - component: {fileID: 1063634766}
   - component: {fileID: 1063634765}
   - component: {fileID: 1063634764}
-  - component: {fileID: 1063634763}
+  - component: {fileID: 1063634768}
   m_Layer: 5
   m_Name: PlayerUI
   m_TagString: Untagged
@@ -737,24 +800,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1063634763
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1063634762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 628da5e2fa371ca2e825ef473b621813, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
-  _player: {fileID: 1360910477}
-  _oxygenFillImage: {fileID: 603832549}
-  _oxygenText: {fileID: 2022087103}
-  _safeColor: {r: 0, g: 1, b: 1, a: 1}
-  _warningColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  _dangerColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!114 &1063634764
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -838,6 +883,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1063634768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1063634762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c57bc58d231cb142ead81e0a97c0cd6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
+  _oxygenUI: {fileID: 838433173}
+  _gameOverPanel: {fileID: 0}
 --- !u!1 &1360910475
 GameObject:
   m_ObjectHideFlags: 0
@@ -1366,10 +1425,11 @@ RectTransform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1976488194}
   - {fileID: 603524472}
   - {fileID: 1466791607}
   - {fileID: 1360910480}
   - {fileID: 1027844184}
   - {fileID: 89577887}
   - {fileID: 1063634767}
-  - {fileID: 1976488194}
+  - {fileID: 310994027}
