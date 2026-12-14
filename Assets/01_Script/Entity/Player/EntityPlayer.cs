@@ -12,10 +12,12 @@ public class EntityPlayer : EntityBase
     [Header("Health Settings")]
     [SerializeField] private int _maxHealth = 5;
 
+    [Header("References")]
+    [SerializeField] private PlayerInteraction _interaction;
+
     private bool _isMoving;
     private Vector2Int _activeDirection = Vector2Int.zero;
     private float _nextMoveTime;
-    
     private int _currentHealth;
 
     public bool IsMoving => _isMoving;
@@ -27,11 +29,18 @@ public class EntityPlayer : EntityBase
     {
         base.Awake();
         _currentHealth = _maxHealth;
+        
+        if (_interaction == null)
+            _interaction = GetComponent<PlayerInteraction>();
     }
 
     private void Update()
     {
         if (IsDead) return;
+
+        // Prevent movement while repairing
+        if (_interaction != null && _interaction.IsRepairing) return;
+
         if (_isMoving || LevelManager.Instance == null) return;
 
         Vector2Int input = ReadInput();
@@ -55,18 +64,11 @@ public class EntityPlayer : EntityBase
         }
     }
 
-    /// <summary>
-    /// Reduces player health and triggers death if health reaches zero.
-    /// </summary>
     public void TakeDamage(int amount)
     {
         if (IsDead) return;
 
         _currentHealth -= amount;
-        Debug.Log($"Player took {amount} damage! Health: {_currentHealth}/{_maxHealth}");
-
-        // Add visual feedback here (e.g., flash red)
-
         if (_currentHealth <= 0)
         {
             _currentHealth = 0;
@@ -74,13 +76,9 @@ public class EntityPlayer : EntityBase
         }
     }
 
-    /// <summary>
-    /// Handles player death logic and notifies the GameManager.
-    /// </summary>
     public void Die()
     {
         if (IsDead) return;
-        
         IsDead = true;
         
         if (TryGetComponent<SpriteRenderer>(out var sr)) sr.enabled = false;
