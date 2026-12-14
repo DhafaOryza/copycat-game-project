@@ -1,20 +1,9 @@
 using System.Collections;
 using UnityEngine;
+using _02_Script.Enum.Player;
 
-namespace BladeSight.Player
+namespace _02_Script.CoreGame.Player
 {
-    public enum PlayerState
-    {
-        Idle,
-        Running,
-        Jumping,
-        Falling,
-        Dodging,
-        BasicAttack,
-        AirAttack,
-        RunAttack
-    }
-
     [RequireComponent(typeof(PlayerInput), typeof(PlayerMovement))]
     [DisallowMultipleComponent]
     public class PlayerActions : MonoBehaviour
@@ -29,7 +18,7 @@ namespace BladeSight.Player
         [SerializeField] private float runAttackDuration = 0.3f;
         [SerializeField] private float airAttackDuration = 0.35f;
 
-        [Header("Visual Feedback (Temporary)")]
+        [Header("Visual Feedback (Temporary Debug)")]
         [SerializeField] private bool useColorDebug = true;
         [SerializeField] private Color normalColor = Color.white;
         [SerializeField] private Color dodgeColor = Color.cyan;
@@ -39,7 +28,6 @@ namespace BladeSight.Player
 
         private PlayerInput input;
         private PlayerMovement movement;
-        private SpriteRenderer visualRenderer;
 
         public PlayerState CurrentState { get; private set; } = PlayerState.Idle;
 
@@ -51,23 +39,25 @@ namespace BladeSight.Player
         {
             input = GetComponent<PlayerInput>();
             movement = GetComponent<PlayerMovement>();
-            visualRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
 
+        private void Start()
+        {
             SetVisualColor(normalColor);
         }
 
         private void Update()
         {
-            // Update Cooldown Timer
+            // Cooldown Timer
             if (dodgeCooldownTimer > 0f)
             {
                 dodgeCooldownTimer -= Time.deltaTime;
             }
 
-            // 1. Tangani Aksi (Dodge & Attack)
+            // 1. Eksekusi Aksi (Dodge & Attack)
             HandleActionTriggers();
 
-            // 2. Tangani Pergerakan (jika tidak sedang terkunci dalam aksi)
+            // 2. Pergerakan Normal (hanya saat tidak terkunci aksi)
             if (!isActionLocked)
             {
                 HandleMovementAndJump();
@@ -102,17 +92,17 @@ namespace BladeSight.Player
 
         private void RouteAttack()
         {
-            // Aturan 1: Jika di udara -> Air Attack
+            // Prioritas 1: Udara -> Air Attack
             if (!movement.IsGrounded)
             {
                 StartAction(ExecuteAirAttack());
             }
-            // Aturan 2: Jika di tanah dan bergerak -> Run Attack
+            // Prioritas 2: Tanah + Bergerak -> Run Attack
             else if (Mathf.Abs(input.HorizontalInput) > 0.1f)
             {
                 StartAction(ExecuteRunAttack());
             }
-            // Aturan 3: Jika di tanah dan diam -> Basic Attack
+            // Prioritas 3: Tanah + Diam -> Basic Attack
             else
             {
                 StartAction(ExecuteBasicAttack());
@@ -121,14 +111,12 @@ namespace BladeSight.Player
 
         private void HandleMovementAndJump()
         {
-            // Lompat
             if (input.JumpPressed)
             {
                 input.ConsumeJump();
                 movement.Jump();
             }
 
-            // Gerakan Horizontal
             movement.Move(input.HorizontalInput);
         }
 
@@ -148,7 +136,7 @@ namespace BladeSight.Player
             }
         }
 
-        #region Action Implementations
+        #region Action Coroutines
 
         private IEnumerator ExecuteDodge()
         {
@@ -159,13 +147,11 @@ namespace BladeSight.Player
 
             Debug.Log("[PlayerAction] Dodge Executed");
 
-            // Berikan burst kecepatan searah hadap
             Vector2 dodgeVelocity = new Vector2(movement.FacingDirection * dodgeSpeed, 0f);
             movement.SetVelocity(dodgeVelocity);
 
             yield return new WaitForSeconds(dodgeDuration);
 
-            // Redam kecepatan horizontal setelah dash selesai
             movement.StopHorizontalMovement();
             FinishAction();
         }
@@ -178,7 +164,6 @@ namespace BladeSight.Player
 
             Debug.Log("[PlayerAction] Basic Attack Executed");
 
-            // Basic attack menghentikan gerakan horizontal selama serangan
             movement.StopHorizontalMovement();
 
             yield return new WaitForSeconds(basicAttackDuration);
@@ -194,7 +179,6 @@ namespace BladeSight.Player
 
             Debug.Log("[PlayerAction] Run Attack Executed");
 
-            // Berikan sedikit dorongan ke depan saat Run Attack
             Vector2 forwardPush = new Vector2(movement.FacingDirection * (dodgeSpeed * 0.4f), movement.CurrentVelocity.y);
             movement.SetVelocity(forwardPush);
 
@@ -212,7 +196,7 @@ namespace BladeSight.Player
 
             Debug.Log("[PlayerAction] Air Attack Executed");
 
-            // Mempertahankan stabilitas vertikal (sedikit memperlambat jatuh selama serangan)
+            // Redam sedikit gaya jatuh untuk stabilitas serangan udara
             movement.SetVelocity(new Vector2(movement.CurrentVelocity.x * 0.5f, Mathf.Max(movement.CurrentVelocity.y, -2f)));
 
             yield return new WaitForSeconds(airAttackDuration);
@@ -222,7 +206,7 @@ namespace BladeSight.Player
 
         #endregion
 
-        #region Helper & Safety Lock Methods
+        #region Helper Methods
 
         private void StartAction(IEnumerator actionRoutine)
         {
@@ -243,15 +227,14 @@ namespace BladeSight.Player
 
         private void SetVisualColor(Color color)
         {
-            if (useColorDebug && visualRenderer != null)
+            if (useColorDebug && movement != null && movement.VisualRenderer != null)
             {
-                visualRenderer.color = color;
+                movement.VisualRenderer.color = color;
             }
         }
 
         private void OnDisable()
         {
-            // Pengaman: Jangan biarkan state terkunci permanen saat komponen di-disable
             if (activeActionCoroutine != null)
             {
                 StopCoroutine(activeActionCoroutine);

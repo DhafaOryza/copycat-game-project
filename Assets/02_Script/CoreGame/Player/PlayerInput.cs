@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace BladeSight.Player
+namespace _02_Script.CoreGame.Player
 {
     [DisallowMultipleComponent]
     public class PlayerInput : MonoBehaviour
@@ -8,7 +8,7 @@ namespace BladeSight.Player
         [Header("Key Bindings")]
         [SerializeField] private KeyCode jumpKey = KeyCode.Space;
         [SerializeField] private KeyCode dodgeKey = KeyCode.LeftShift;
-        [SerializeField] private KeyCode attackKey = KeyCode.J;
+        [SerializeField] private KeyCode attackKey = KeyCode.Mouse0;
 
         public float HorizontalInput { get; private set; }
         public bool JumpPressed { get; private set; }
@@ -17,18 +17,15 @@ namespace BladeSight.Player
 
         private void Update()
         {
-            // Pembacaan input horizontal (-1, 0, 1)
+            // Input sumbu horizontal (-1, 0, 1)
             HorizontalInput = Input.GetAxisRaw("Horizontal");
 
-            // Pembacaan input aksi sebagai trigger satu kali klik
+            // Input aksi satu kali trigger per klik
             JumpPressed = Input.GetKeyDown(jumpKey);
             DodgePressed = Input.GetKeyDown(dodgeKey);
             AttackPressed = Input.GetKeyDown(attackKey);
         }
 
-        /// <summary>
-        /// Digunakan untuk mereset flag trigger jika aksi telah dikonsumsi (mencegah double trigger pada FixedUpdate).
-        /// </summary>
         public void ConsumeJump() => JumpPressed = false;
         public void ConsumeDodge() => DodgePressed = false;
         public void ConsumeAttack() => AttackPressed = false;
