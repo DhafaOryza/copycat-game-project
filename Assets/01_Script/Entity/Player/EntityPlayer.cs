@@ -14,6 +14,7 @@ public class EntityPlayer : EntityBase
 
     [Header("References")]
     [SerializeField] private PlayerInteraction _interaction;
+    [SerializeField] private PlayerWeapon _weapon; // Tambahan referensi senjata
 
     private bool _isMoving;
     private Vector2Int _activeDirection = Vector2Int.zero;
@@ -30,16 +31,17 @@ public class EntityPlayer : EntityBase
         base.Awake();
         _currentHealth = _maxHealth;
         
-        if (_interaction == null)
-            _interaction = GetComponent<PlayerInteraction>();
+        if (_interaction == null) _interaction = GetComponent<PlayerInteraction>();
+        if (_weapon == null) _weapon = GetComponent<PlayerWeapon>();
     }
 
     private void Update()
     {
         if (IsDead) return;
 
-        // Prevent movement while repairing
-        if (_interaction != null && _interaction.IsRepairing) return;
+        // Blokir gerakan saat memperbaiki atau membidik
+        if ((_interaction != null && _interaction.IsRepairing) || 
+            (_weapon != null && _weapon.IsAiming)) return;
 
         if (_isMoving || LevelManager.Instance == null) return;
 
@@ -64,10 +66,11 @@ public class EntityPlayer : EntityBase
         }
     }
 
+    // ... (Sisa method TakeDamage, Die, MoveLockRoutine, ReadInput tetap sama)
+    
     public void TakeDamage(int amount)
     {
         if (IsDead) return;
-
         _currentHealth -= amount;
         if (_currentHealth <= 0)
         {
@@ -80,13 +83,8 @@ public class EntityPlayer : EntityBase
     {
         if (IsDead) return;
         IsDead = true;
-        
         if (TryGetComponent<SpriteRenderer>(out var sr)) sr.enabled = false;
-
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.GameOver();
-        }
+        if (GameManager.Instance != null) GameManager.Instance.GameOver();
     }
 
     private IEnumerator MoveLockRoutine()
@@ -99,12 +97,10 @@ public class EntityPlayer : EntityBase
     private Vector2Int ReadInput()
     {
         if (Keyboard.current == null) return Vector2Int.zero;
-
         if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)    return Vector2Int.up;
         if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)  return Vector2Int.down;
         if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)  return Vector2Int.left;
         if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) return Vector2Int.right;
-
         return Vector2Int.zero;
     }
 }

@@ -5,6 +5,7 @@ public class EntityEnemy : EntityBase
 {
     [Header("Enemy Settings")]
     [SerializeField] private float _moveInterval = 0.5f;
+    [SerializeField] private int _maxHealth = 3;
 
     [Header("Attack Settings")]
     [SerializeField] private int _attackDamage = 1;
@@ -18,18 +19,24 @@ public class EntityEnemy : EntityBase
     private bool _isMoving;
     private float _nextMoveTime;
     private float _nextAttackTime;
+    private int _currentHealth;
+
+    private void Start()
+    {
+        _currentHealth = _maxHealth;
+    }
 
     private void Update()
     {
+        if (_currentHealth <= 0) return;
+
         DetectPlayer();
 
         if (_targetPlayer == null || _targetPlayer.IsDead) return;
 
-        // Calculate Manhattan distance (Grid distance)
         int gridDistance = Mathf.Abs(GridPosition.x - _targetPlayer.GridPosition.x) + 
                            Mathf.Abs(GridPosition.y - _targetPlayer.GridPosition.y);
 
-        // If adjacent (distance 1), attack. Otherwise, chase.
         if (gridDistance <= 1)
         {
             TryAttack();
@@ -41,23 +48,50 @@ public class EntityEnemy : EntityBase
     }
 
     /// <summary>
-    /// Detects the player using a LayerMask instead of tags for better performance.
+    /// Handles taking damage from the player's weapon.
     /// </summary>
+    public void TakeDamage(int amount)
+    {
+        _currentHealth -= amount;
+        Debug.Log($"Enemy took {amount} damage. HP left: {_currentHealth}");
+
+        if (_currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    private void Die()
+    {
+        // Remove from grid logic if necessary, or just destroy
+        if (LevelManager.Instance != null)
+        {
+            // Note: If you have a method in LevelManager to remove entities, call it here.
+        }
+        Destroy(gameObject);
+    }
+
+    // ... (Sisa method DetectPlayer, TryChase, TryAttack, dll tetap sama seperti sebelumnya)
+    // [Sertakan method GetChaseDirection, GetAlternativeDirection, MoveLockRoutine, OnDrawGizmosSelected yang lama]
+    
     private void DetectPlayer()
     {
-        // Using OverlapCircleAll to ensure we don't miss the player if multiple colliders overlap
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, _detectionRadius, _playerLayer);
-        
-        foreach (var hit in hits)
+        if (_targetPlayer == null || _targetPlayer.IsDead)
         {
-            if (hit.TryGetComponent(out EntityPlayer player))
-            {
-                _targetPlayer = player;
-                return;
-            }
+            _targetPlayer = FindAnyObjectByType<EntityPlayer>();
         }
 
-        _targetPlayer = null; 
+        if (_targetPlayer == null)
+            return;
+
+        if (_detectionRadius > 0f)
+        {
+            float sqrDistance = ((Vector2)_targetPlayer.transform.position - (Vector2)transform.position).sqrMagnitude;
+            if (sqrDistance > _detectionRadius * _detectionRadius)
+            {
+                _targetPlayer = null;
+            }
+        }
     }
 
     private void TryChase()
@@ -75,7 +109,6 @@ public class EntityEnemy : EntityBase
                 }
                 else
                 {
-                    // If blocked, try alternative axis
                     Vector2Int alternativeDir = GetAlternativeDirection(direction);
                     if (alternativeDir != Vector2Int.zero && LevelManager.Instance.TryMove(this, alternativeDir))
                     {
@@ -92,7 +125,6 @@ public class EntityEnemy : EntityBase
         {
             _nextAttackTime = Time.time + _attackCooldown;
             _targetPlayer.TakeDamage(_attackDamage);
-            Debug.Log("Enemy attacks Player!");
         }
     }
 
@@ -130,9 +162,6 @@ public class EntityEnemy : EntityBase
         _isMoving = false;
     }
 
-    /// <summary>
-    /// Draws a yellow wire sphere in the Scene view to visualize the detection radius.
-    /// </summary>
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
