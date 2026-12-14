@@ -14,7 +14,7 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private float _gridSize = 1f;
     [SerializeField] private float _moveDuration = 0.15f;
     [SerializeField] private Vector2 _gridOrigin = new Vector2(0.5f, 0.5f);
-
+    [SerializeField] private LayerMask _obstacleLayer;
     private readonly Dictionary<Vector2Int, EntityBase> _grid = new();
 
     public float MoveDuration => _moveDuration;
@@ -108,19 +108,59 @@ public class LevelManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Attempts to move an entity in a specific direction. Fails if the target cell is occupied.
+    /// Attempts to move an entity in a specific direction. Fails if the target cell is occupied or blocked by an obstacle.
     /// </summary>
     public bool TryMove(EntityBase entity, Vector2Int direction)
     {
         if (direction == Vector2Int.zero) return false;
 
         Vector2Int targetPos = entity.GridPosition + direction;
+        Vector2 targetWorldPos = GridToWorldPosition(targetPos);
 
+        // 1. Cek apakah sel target sudah diisi oleh Entity lain (Player/Enemy/Generator)
         if (_grid.TryGetValue(targetPos, out var occupant) && occupant != entity)
-            return false; // Target cell is occupied
+            return false; 
+
+        // 2. Cek apakah ada Tembok (Tilemap Collider) di posisi target
+        // Pastikan Anda sudah mengatur Layer Tembok ke "Obstacle" dan memasukkan layer tersebut ke _obstacleLayer
+        if (IsBlockedByObstacle(targetWorldPos))
+        {
+            return false; // Batal bergerak karena ada dinding/obstacle
+        }
 
         StartCoroutine(ExecuteMove(entity, targetPos));
         return true;
+    }
+
+    /// <summary>
+    /// Returns true when the target world position overlaps an obstacle-layer collider.
+    /// </summary>
+    private bool IsBlockedByObstacle(Vector2 targetWorldPos)
+    {
+        float radius = _gridSize * 0.4f;
+
+        if (_obstacleLayer.value != 0)
+        {
+            Collider2D wallHit = Physics2D.OverlapCircle(targetWorldPos, radius, _obstacleLayer);
+            if (wallHit != null)
+                return true;
+        }
+
+        // Fallback: block any non-entity collider on the named "Obstacle" layer.
+        int obstacleLayer = LayerMask.NameToLayer("Obstacle");
+        if (obstacleLayer >= 0)
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(targetWorldPos, radius);
+            foreach (var hit in hits)
+            {
+                if (hit == null) continue;
+                if (hit.GetComponent<EntityBase>() != null) continue;
+                if (hit.gameObject.layer == obstacleLayer)
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     private IEnumerator ExecuteMove(EntityBase entity, Vector2Int targetPos)

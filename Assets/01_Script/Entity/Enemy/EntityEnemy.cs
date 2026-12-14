@@ -76,20 +76,15 @@ public class EntityEnemy : EntityBase
     
     private void DetectPlayer()
     {
-        if (_targetPlayer == null || _targetPlayer.IsDead)
-        {
-            _targetPlayer = FindAnyObjectByType<EntityPlayer>();
-        }
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, _detectionRadius, _playerLayer);
 
-        if (_targetPlayer == null)
-            return;
-
-        if (_detectionRadius > 0f)
+        _targetPlayer = null;
+        foreach (var hit in hits)
         {
-            float sqrDistance = ((Vector2)_targetPlayer.transform.position - (Vector2)transform.position).sqrMagnitude;
-            if (sqrDistance > _detectionRadius * _detectionRadius)
+            if (hit.TryGetComponent(out EntityPlayer player) && !player.IsDead)
             {
-                _targetPlayer = null;
+                _targetPlayer = player;
+                return;
             }
         }
     }
