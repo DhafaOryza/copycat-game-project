@@ -32,7 +32,7 @@ namespace _02_Script.CoreGame.Entity.Player
         [SerializeField] private Color normalColor = Color.white;
         [SerializeField] private Color dodgeColor = Color.cyan;
         [SerializeField] private Color basicAttackColor = Color.yellow;
-        [SerializeField] private Color runAttackColor = new Color(1f, 0.5f, 0f); // Orange
+        [SerializeField] private Color runAttackColor = new Color(1f, 0.5f, 0f);
         [SerializeField] private Color airAttackColor = Color.red;
 
         private PlayerInput input;
@@ -137,7 +137,7 @@ namespace _02_Script.CoreGame.Entity.Player
             }
         }
 
-        #region Attack Implementations & Hit Checking
+        #region Attack Implementations
 
         private IEnumerator ExecuteBasicAttack()
         {
@@ -146,12 +146,9 @@ namespace _02_Script.CoreGame.Entity.Player
             SetVisualColor(basicAttackColor);
 
             movement.StopHorizontalMovement();
-
-            // Eksekusi Deteksi Hit Serangan
             PerformHitCheck(basicAttackDamage);
 
             yield return new WaitForSeconds(basicAttackDuration);
-
             FinishAction();
         }
 
@@ -167,7 +164,6 @@ namespace _02_Script.CoreGame.Entity.Player
             PerformHitCheck(runAttackDamage);
 
             yield return new WaitForSeconds(runAttackDuration);
-
             movement.StopHorizontalMovement();
             FinishAction();
         }
@@ -183,15 +179,16 @@ namespace _02_Script.CoreGame.Entity.Player
             PerformHitCheck(airAttackDamage);
 
             yield return new WaitForSeconds(airAttackDuration);
-
             FinishAction();
         }
 
         private void PerformHitCheck(float damage)
         {
-            Vector2 attackOrigin = (Vector2)transform.position + Vector2.right * (movement.FacingDirection * attackOffsetDistance);
-            Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackOrigin, attackRadius, enemyLayer);
+            // Menggunakan BodyPosition aktual dari movement
+            Vector2 bodyPos = movement.BodyPosition;
+            Vector2 attackOrigin = bodyPos + Vector2.right * (movement.FacingDirection * attackOffsetDistance);
 
+            Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackOrigin, attackRadius, enemyLayer);
             HashSet<BaseEntity> uniqueEntities = new HashSet<BaseEntity>();
 
             foreach (var col in hitEnemies)
@@ -200,12 +197,14 @@ namespace _02_Script.CoreGame.Entity.Player
                 if (entity != null && !uniqueEntities.Contains(entity))
                 {
                     uniqueEntities.Add(entity);
-                    entity.TakeDamage(damage, transform.position);
 
-                    // Memicu Juicy Combat Feedback
+                    // Kirim BodyPosition sebagai sumber damage
+                    entity.TakeDamage(damage, bodyPos);
+
+                    // Camera focus mengarah tepat ke BodyPosition musuh
                     if (CombatFeedbackManager.Instance != null)
                     {
-                        CombatFeedbackManager.Instance.PlayHitFeedback(entity.transform.position);
+                        CombatFeedbackManager.Instance.PlayHitFeedback(entity);
                     }
                 }
             }
@@ -233,10 +232,7 @@ namespace _02_Script.CoreGame.Entity.Player
 
         private void StartAction(IEnumerator actionRoutine)
         {
-            if (activeActionCoroutine != null)
-            {
-                StopCoroutine(activeActionCoroutine);
-            }
+            if (activeActionCoroutine != null) StopCoroutine(activeActionCoroutine);
             activeActionCoroutine = StartCoroutine(actionRoutine);
         }
 
@@ -259,7 +255,8 @@ namespace _02_Script.CoreGame.Entity.Player
         private void OnDrawGizmosSelected()
         {
             int dir = movement != null ? movement.FacingDirection : 1;
-            Vector2 origin = (Vector2)transform.position + Vector2.right * (dir * attackOffsetDistance);
+            Vector2 origin = (movement != null ? movement.BodyPosition : (Vector2)transform.position) 
+                             + Vector2.right * (dir * attackOffsetDistance);
             Gizmos.color = Color.cyan;
             Gizmos.DrawWireSphere(origin, attackRadius);
         }

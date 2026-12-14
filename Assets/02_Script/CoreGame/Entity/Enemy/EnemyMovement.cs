@@ -4,35 +4,27 @@ using UnityEngine;
 public class EnemyMovement : MonoBehaviour
 {
     [Header("Child References (From Visual)")]
-    [Tooltip("Referensi Rigidbody2D pada child Visual.")]
     [SerializeField] private Rigidbody2D rb;
-
-    [Tooltip("Referensi SpriteRenderer pada child Visual.")]
     [SerializeField] private SpriteRenderer visualRenderer;
 
     [Header("Layer-Based Target Detection")]
-    [Tooltip("Layer target yang akan dideteksi (misal: Player Layer).")]
     [SerializeField] private LayerMask targetLayer;
-
-    [Tooltip("Jarak deteksi maksimal untuk mencari target.")]
     [SerializeField] private float detectionRange = 12f;
-
-    [Tooltip("Jarak berhenti saat mendekati target (selaras dengan Attack Range).")]
     [SerializeField] private float stopDistance = 1.6f;
 
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 4.5f;
 
-    // Target tracking
     private Transform currentTarget;
 
-    // Properti publik untuk dibaca oleh EnemyCombat
     public bool HasTarget => currentTarget != null;
     public float DistanceToTarget { get; private set; } = Mathf.Infinity;
-    public int FacingDirection { get; private set; } = 1; // 1 = Kanan, -1 = Kiri
+    public int FacingDirection { get; private set; } = 1;
     public bool CanMove { get; set; } = true;
     public SpriteRenderer VisualRenderer => visualRenderer;
     public Transform CurrentTarget => currentTarget;
+    public Rigidbody2D BodyRb => rb;
+    public Vector2 BodyPosition => rb != null ? rb.position : (Vector2)transform.position;
 
     private Vector2 Velocity
     {
@@ -54,20 +46,17 @@ public class EnemyMovement : MonoBehaviour
         {
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         }
-        else
-        {
-            Debug.LogError("[EnemyMovement] Rigidbody2D tidak ditemukan pada child Visual!", this);
-        }
     }
 
     private void Update()
     {
-        Vector2 currentPos = rb != null ? rb.position : (Vector2)transform.position;
-
+        Vector2 currentPos = BodyPosition;
         DetectTarget(currentPos);
+
         if (HasTarget)
         {
             DistanceToTarget = Vector2.Distance(currentPos, currentTarget.position);
+
             if (DistanceToTarget > detectionRange * 1.2f)
             {
                 currentTarget = null;
@@ -91,7 +80,8 @@ public class EnemyMovement : MonoBehaviour
     {
         if (rb == null) return;
 
-        Vector2 currentPos = rb.position;
+        Vector2 currentPos = BodyPosition;
+
         if (CanMove && HasTarget && DistanceToTarget > stopDistance)
         {
             float directionX = (currentTarget.position.x > currentPos.x) ? 1f : -1f;
@@ -105,19 +95,16 @@ public class EnemyMovement : MonoBehaviour
 
     private void DetectTarget(Vector2 currentPos)
     {
-        // Query fisika mendeteksi collider yang berada di targetLayer
         Collider2D hit = Physics2D.OverlapCircle(currentPos, detectionRange, targetLayer);
-
         if (hit != null)
+        {
             currentTarget = hit.transform;
+        }
     }
 
     public void StopImmediately()
     {
-        if (rb != null)
-        {
-            Velocity = new Vector2(0f, Velocity.y);
-        }
+        if (rb != null) Velocity = new Vector2(0f, Velocity.y);
     }
 
     public void UpdateFacingDirection(int direction)
@@ -131,13 +118,9 @@ public class EnemyMovement : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        Vector3 center = rb != null ? rb.transform.position : transform.position;
-
-        // Deteksi (Kuning)
+        Vector3 center = rb != null ? (Vector3)rb.position : transform.position;
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(center, detectionRange);
-
-        // Berhenti / Attack Distance (Merah)
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(center, stopDistance);
     }

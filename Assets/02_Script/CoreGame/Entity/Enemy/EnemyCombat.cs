@@ -12,7 +12,6 @@ public class EnemyCombat : MonoBehaviour
     [SerializeField] private float attackDamage = 15f;
 
     [Header("Combat Hit Detection")]
-    [Tooltip("Layer Player untuk menerima damage.")]
     [SerializeField] private LayerMask playerLayer;
     [SerializeField] private float hitRadius = 1.2f;
 
@@ -62,10 +61,7 @@ public class EnemyCombat : MonoBehaviour
 
     private void StartAttack()
     {
-        if (attackCoroutine != null)
-        {
-            StopCoroutine(attackCoroutine);
-        }
+        if (attackCoroutine != null) StopCoroutine(attackCoroutine);
         attackCoroutine = StartCoroutine(ExecuteAttackRoutine());
     }
 
@@ -77,14 +73,13 @@ public class EnemyCombat : MonoBehaviour
 
         cooldownTimer = attackCooldown;
 
-        // Telegraph serangan
         if (visualRenderer != null)
         {
             visualRenderer.color = attackColor;
             if (visualTransform != null) visualTransform.localScale = attackScalePunch;
         }
 
-        // Terapkan Damage ke Player yang berada di jangkauan
+        // Jalankan Hit Check menggunakan posisi aktual fisik
         PerformAttackHit();
 
         yield return new WaitForSeconds(attackDuration);
@@ -102,7 +97,8 @@ public class EnemyCombat : MonoBehaviour
 
     private void PerformAttackHit()
     {
-        Vector2 hitCenter = (Vector2)transform.position + Vector2.right * (movement.FacingDirection * (attackRange * 0.7f));
+        Vector2 bodyPos = movement.BodyPosition;
+        Vector2 hitCenter = bodyPos + Vector2.right * (movement.FacingDirection * (attackRange * 0.7f));
         Collider2D hit = Physics2D.OverlapCircle(hitCenter, hitRadius, playerLayer);
 
         if (hit != null)
@@ -110,7 +106,8 @@ public class EnemyCombat : MonoBehaviour
             BaseEntity playerEntity = hit.GetComponentInParent<BaseEntity>();
             if (playerEntity != null)
             {
-                playerEntity.TakeDamage(attackDamage, transform.position);
+                // Kirim bodyPos Enemy sebagai damageSourcePosition
+                playerEntity.TakeDamage(attackDamage, bodyPos);
             }
         }
     }
@@ -137,7 +134,8 @@ public class EnemyCombat : MonoBehaviour
     {
         Gizmos.color = Color.magenta;
         int dir = movement != null ? movement.FacingDirection : 1;
-        Vector2 hitCenter = (Vector2)transform.position + Vector2.right * (dir * (attackRange * 0.7f));
-        Gizmos.DrawWireSphere(hitCenter, hitRadius);
+        Vector2 center = (movement != null ? movement.BodyPosition : (Vector2)transform.position) 
+                         + Vector2.right * (dir * (attackRange * 0.7f));
+        Gizmos.DrawWireSphere(center, hitRadius);
     }
 }

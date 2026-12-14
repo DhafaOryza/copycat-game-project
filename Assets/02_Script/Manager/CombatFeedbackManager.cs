@@ -7,17 +7,11 @@ public class CombatFeedbackManager : MonoBehaviour
     public static CombatFeedbackManager Instance { get; private set; }
 
     [Header("Hit Freeze (Hit Stop)")]
-    [Tooltip("Durasi jeda frame saat serangan berhasil mengenai musuh.")]
     [SerializeField] private float hitFreezeDuration = 0.06f;
 
     [Header("Camera Focus")]
-    [Tooltip("Kamera utama scene.")]
     [SerializeField] private Camera targetCamera;
-
-    [Tooltip("Durasi kamera melakukan zoom/fokus ke target.")]
     [SerializeField] private float focusDuration = 0.15f;
-
-    [Tooltip("Bobot pergeseran kamera ke arah posisi musuh (0 = tidak geser, 1 = geser penuh).")]
     [Range(0f, 0.5f)]
     [SerializeField] private float focusWeight = 0.2f;
 
@@ -48,15 +42,19 @@ public class CombatFeedbackManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Dipanggil saat Player berhasil mendaratkan serangan pada Enemy.
-    /// </summary>
+    public void PlayHitFeedback(BaseEntity targetEntity)
+    {
+        if (targetEntity != null)
+        {
+            PlayHitFeedback(targetEntity.BodyPosition);
+        }
+    }
+
     public void PlayHitFeedback(Vector3 hitTargetPosition)
     {
         if (activeFeedbackRoutine != null)
         {
             StopCoroutine(activeFeedbackRoutine);
-            // Pulihkan posisi kamera jika terpotong feedback sebelumnya
             if (targetCamera != null) targetCamera.transform.position = initialCamPos;
         }
 
@@ -70,14 +68,14 @@ public class CombatFeedbackManager : MonoBehaviour
             initialCamPos = new Vector3(targetCamera.transform.position.x, targetCamera.transform.position.y, initialCamPos.z);
         }
 
-        // Hit Freeze (Hit Stop)
+        // Hit Freeze
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(hitFreezeDuration);
         Time.timeScale = 1f;
 
         if (targetCamera == null) yield break;
 
-        // Camera Focus: Bergeser sedikit mendekat ke arah musuh yang terkena serangan
+        // Camera Focus ke posisi fisik musuh
         Vector3 focusTargetPos = Vector3.Lerp(initialCamPos, hitTargetPosition, focusWeight);
         focusTargetPos.z = initialCamPos.z;
 
@@ -99,7 +97,7 @@ public class CombatFeedbackManager : MonoBehaviour
             yield return null;
         }
 
-        // Smooth Return ke posisi normal
+        // Smooth Return
         float elapsedReturn = 0f;
         float returnDuration = 0.1f;
         Vector3 currentCamPos = targetCamera.transform.position;

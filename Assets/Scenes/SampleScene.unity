@@ -375,8 +375,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2789bab9345e23d47acdc14737ccbb5a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_02_Script.CoreGame.Entity.Player.PlayerEntity
-  maxHealth: 100
+  maxHealth: 1e+12
   currentHealth: 0
+  bodyRigidbody: {fileID: 1876272804}
   scaleHitFeedback: {fileID: 1876272806}
   flashHit: {fileID: 1876272807}
   knockbackFeedback: {fileID: 1876272808}
@@ -617,7 +618,7 @@ GameObject:
   - component: {fileID: 1513774675}
   - component: {fileID: 1513774674}
   m_Layer: 11
-  m_Name: Visual
+  m_Name: EnemyVisual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -889,12 +890,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f64961e17362dc64a86f2cdb2870a3d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatFeedbackManager
-  hitFreezeDuration: 0.06
+  hitFreezeDuration: 0.2
   targetCamera: {fileID: 519420031}
   focusDuration: 0.15
   focusWeight: 0.2
-  shakeDuration: 0.12
-  shakeIntensity: 0.25
+  shakeDuration: 0.1
+  shakeIntensity: 0.05
 --- !u!4 &1668748516
 Transform:
   m_ObjectHideFlags: 0
@@ -926,7 +927,7 @@ GameObject:
   - component: {fileID: 1876272807}
   - component: {fileID: 1876272806}
   m_Layer: 12
-  m_Name: Visual
+  m_Name: PlayerVisual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1229,8 +1230,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6742c0b0dadba24ab794f672b7d5cf8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyEntity
-  maxHealth: 100
+  maxHealth: 1e+16
   currentHealth: 0
+  bodyRigidbody: {fileID: 1513774671}
   scaleHitFeedback: {fileID: 1513774674}
   flashHit: {fileID: 1513774675}
   knockbackFeedback: {fileID: 1513774676}

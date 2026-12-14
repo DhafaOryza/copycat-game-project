@@ -6,16 +6,9 @@ namespace _02_Script.CoreGame.Entity.Player
     public class PlayerMovement : MonoBehaviour
     {
         [Header("Child References (From Visual)")]
-        [Tooltip("Referensi Rigidbody2D pada child Visual.")]
         [SerializeField] private Rigidbody2D rb;
-
-        [Tooltip("Referensi Collider2D pada child Visual.")]
         [SerializeField] private Collider2D playerCollider;
-
-        [Tooltip("Referensi SpriteRenderer pada child Visual.")]
         [SerializeField] private SpriteRenderer visualRenderer;
-
-        [Tooltip("Titik deteksi tanah pada child GroundCheck.")]
         [SerializeField] private Transform groundCheckPoint;
 
         [Header("Movement Parameters")]
@@ -31,11 +24,13 @@ namespace _02_Script.CoreGame.Entity.Player
 
         // Properti publik
         public bool IsGrounded { get; private set; }
-        public int FacingDirection { get; private set; } = 1; // 1 = Kanan, -1 = Kiri
+        public int FacingDirection { get; private set; } = 1;
+        public bool CanMove { get; set; } = true;
         public Vector2 CurrentVelocity => Velocity;
         public SpriteRenderer VisualRenderer => visualRenderer;
+        public Rigidbody2D BodyRb => rb;
+        public Vector2 BodyPosition => rb != null ? rb.position : (Vector2)transform.position;
 
-        // Kompatibilitas API Rigidbody2D (Unity 6 vs versi sebelumnya)
         private Vector2 Velocity
         {
 #if UNITY_6000_0_OR_NEWER
@@ -49,7 +44,6 @@ namespace _02_Script.CoreGame.Entity.Player
 
         private void Awake()
         {
-            // Ambil referensi dari child Visual jika belum di-assign melalui Inspector
             if (rb == null) rb = GetComponentInChildren<Rigidbody2D>();
             if (playerCollider == null) playerCollider = GetComponentInChildren<Collider2D>();
             if (visualRenderer == null) visualRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -63,10 +57,6 @@ namespace _02_Script.CoreGame.Entity.Player
             if (rb != null)
             {
                 rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-            }
-            else
-            {
-                Debug.LogError("[PlayerMovement] Rigidbody2D tidak ditemukan pada child Visual!", this);
             }
         }
 
@@ -83,26 +73,20 @@ namespace _02_Script.CoreGame.Entity.Player
             }
             else if (rb != null)
             {
-                // Fallback jika titik check belum diatur
-                Vector2 origin = (Vector2)rb.transform.position + Vector2.down * 0.9f;
+                Vector2 origin = rb.position + Vector2.down * 0.9f;
                 IsGrounded = Physics2D.OverlapCircle(origin, groundCheckRadius, groundLayer);
             }
         }
 
         public void Move(float horizontalInput)
         {
-            if (rb == null) return;
+            if (!CanMove || rb == null) return;
 
             float targetSpeed = horizontalInput * moveSpeed;
-
-            if (!IsGrounded)
-            {
-                targetSpeed *= airControlRate;
-            }
+            if (!IsGrounded) targetSpeed *= airControlRate;
 
             Velocity = new Vector2(targetSpeed, Velocity.y);
 
-            // Ubah arah hadap visual jika ada input gerakan
             if (Mathf.Abs(horizontalInput) > 0.05f)
             {
                 UpdateFacingDirection(horizontalInput > 0 ? 1 : -1);
@@ -111,7 +95,7 @@ namespace _02_Script.CoreGame.Entity.Player
 
         public bool Jump()
         {
-            if (!IsGrounded || rb == null) return false;
+            if (!CanMove || !IsGrounded || rb == null) return false;
 
             Velocity = new Vector2(Velocity.x, jumpForce);
             return true;
@@ -136,10 +120,8 @@ namespace _02_Script.CoreGame.Entity.Player
         public void UpdateFacingDirection(int direction)
         {
             FacingDirection = direction;
-
             if (visualRenderer != null)
             {
-                // Hanya membalik visual sprite, tidak merotasi GameObject
                 visualRenderer.flipX = (FacingDirection == -1);
             }
         }
@@ -149,7 +131,7 @@ namespace _02_Script.CoreGame.Entity.Player
             Gizmos.color = IsGrounded ? Color.green : Color.red;
             Vector3 checkPos = groundCheckPoint != null 
                 ? groundCheckPoint.position 
-                : (rb != null ? rb.transform.position + Vector3.down * 0.9f : transform.position);
+                : (rb != null ? (Vector3)rb.position + Vector3.down * 0.9f : transform.position);
             Gizmos.DrawWireSphere(checkPos, groundCheckRadius);
         }
     }
