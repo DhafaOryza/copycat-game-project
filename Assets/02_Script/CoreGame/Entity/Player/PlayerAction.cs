@@ -1,8 +1,9 @@
 using System.Collections;
-using UnityEngine;
+using System.Collections.Generic;
 using _02_Script.Enum.Player;
+using UnityEngine;
 
-namespace _02_Script.CoreGame.Player
+namespace _02_Script.CoreGame.Entity.Player
 {
     [RequireComponent(typeof(PlayerInput), typeof(PlayerMovement))]
     [DisallowMultipleComponent]
@@ -17,6 +18,14 @@ namespace _02_Script.CoreGame.Player
         [SerializeField] private float basicAttackDuration = 0.25f;
         [SerializeField] private float runAttackDuration = 0.3f;
         [SerializeField] private float airAttackDuration = 0.35f;
+
+        [Header("Combat & Damage Settings")]
+        [SerializeField] private LayerMask enemyLayer;
+        [SerializeField] private float attackRadius = 1.3f;
+        [SerializeField] private float attackOffsetDistance = 1.1f;
+        [SerializeField] private float basicAttackDamage = 25f;
+        [SerializeField] private float runAttackDamage = 35f;
+        [SerializeField] private float airAttackDamage = 30f;
 
         [Header("Visual Feedback (Temporary Debug)")]
         [SerializeField] private bool useColorDebug = true;
@@ -48,16 +57,13 @@ namespace _02_Script.CoreGame.Player
 
         private void Update()
         {
-            // Cooldown Timer
             if (dodgeCooldownTimer > 0f)
             {
                 dodgeCooldownTimer -= Time.deltaTime;
             }
 
-            // 1. Eksekusi Aksi (Dodge & Attack)
             HandleActionTriggers();
 
-            // 2. Pergerakan Normal (hanya saat tidak terkunci aksi)
             if (!isActionLocked)
             {
                 HandleMovementAndJump();
@@ -67,7 +73,6 @@ namespace _02_Script.CoreGame.Player
 
         private void HandleActionTriggers()
         {
-            // Trigger Dodge
             if (input.DodgePressed)
             {
                 input.ConsumeDodge();
@@ -78,7 +83,6 @@ namespace _02_Script.CoreGame.Player
                 }
             }
 
-            // Trigger Attack (Attack Routing)
             if (input.AttackPressed)
             {
                 input.ConsumeAttack();
@@ -92,17 +96,14 @@ namespace _02_Script.CoreGame.Player
 
         private void RouteAttack()
         {
-            // Prioritas 1: Udara -> Air Attack
             if (!movement.IsGrounded)
             {
                 StartAction(ExecuteAirAttack());
             }
-            // Prioritas 2: Tanah + Bergerak -> Run Attack
             else if (Mathf.Abs(input.HorizontalInput) > 0.1f)
             {
                 StartAction(ExecuteRunAttack());
             }
-            // Prioritas 3: Tanah + Diam -> Basic Attack
             else
             {
                 StartAction(ExecuteBasicAttack());
@@ -136,25 +137,7 @@ namespace _02_Script.CoreGame.Player
             }
         }
 
-        #region Action Coroutines
-
-        private IEnumerator ExecuteDodge()
-        {
-            isActionLocked = true;
-            CurrentState = PlayerState.Dodging;
-            dodgeCooldownTimer = dodgeCooldown;
-            SetVisualColor(dodgeColor);
-
-            Debug.Log("[PlayerAction] Dodge Executed");
-
-            Vector2 dodgeVelocity = new Vector2(movement.FacingDirection * dodgeSpeed, 0f);
-            movement.SetVelocity(dodgeVelocity);
-
-            yield return new WaitForSeconds(dodgeDuration);
-
-            movement.StopHorizontalMovement();
-            FinishAction();
-        }
+        #region Attack Implementations & Hit Checking
 
         private IEnumerator ExecuteBasicAttack()
         {
@@ -162,9 +145,10 @@ namespace _02_Script.CoreGame.Player
             CurrentState = PlayerState.BasicAttack;
             SetVisualColor(basicAttackColor);
 
-            Debug.Log("[PlayerAction] Basic Attack Executed");
-
             movement.StopHorizontalMovement();
+
+            // Eksekusi Deteksi Hit Serangan
+            PerformHitCheck(basicAttackDamage);
 
             yield return new WaitForSeconds(basicAttackDuration);
 
@@ -177,10 +161,10 @@ namespace _02_Script.CoreGame.Player
             CurrentState = PlayerState.RunAttack;
             SetVisualColor(runAttackColor);
 
-            Debug.Log("[PlayerAction] Run Attack Executed");
-
             Vector2 forwardPush = new Vector2(movement.FacingDirection * (dodgeSpeed * 0.4f), movement.CurrentVelocity.y);
             movement.SetVelocity(forwardPush);
+
+            PerformHitCheck(runAttackDamage);
 
             yield return new WaitForSeconds(runAttackDuration);
 
@@ -194,19 +178,58 @@ namespace _02_Script.CoreGame.Player
             CurrentState = PlayerState.AirAttack;
             SetVisualColor(airAttackColor);
 
-            Debug.Log("[PlayerAction] Air Attack Executed");
-
-            // Redam sedikit gaya jatuh untuk stabilitas serangan udara
             movement.SetVelocity(new Vector2(movement.CurrentVelocity.x * 0.5f, Mathf.Max(movement.CurrentVelocity.y, -2f)));
+
+            PerformHitCheck(airAttackDamage);
 
             yield return new WaitForSeconds(airAttackDuration);
 
             FinishAction();
         }
 
+        private void PerformHitCheck(float damage)
+        {
+            Vector2 attackOrigin = (Vector2)transform.position + Vector2.right * (movement.FacingDirection * attackOffsetDistance);
+            Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackOrigin, attackRadius, enemyLayer);
+
+            HashSet<BaseEntity> uniqueEntities = new HashSet<BaseEntity>();
+
+            foreach (var col in hitEnemies)
+            {
+                BaseEntity entity = col.GetComponentInParent<BaseEntity>();
+                if (entity != null && !uniqueEntities.Contains(entity))
+                {
+                    uniqueEntities.Add(entity);
+                    entity.TakeDamage(damage, transform.position);
+
+                    // Memicu Juicy Combat Feedback
+                    if (CombatFeedbackManager.Instance != null)
+                    {
+                        CombatFeedbackManager.Instance.PlayHitFeedback(entity.transform.position);
+                    }
+                }
+            }
+        }
+
         #endregion
 
-        #region Helper Methods
+        #region Dodge & Helpers
+
+        private IEnumerator ExecuteDodge()
+        {
+            isActionLocked = true;
+            CurrentState = PlayerState.Dodging;
+            dodgeCooldownTimer = dodgeCooldown;
+            SetVisualColor(dodgeColor);
+
+            Vector2 dodgeVelocity = new Vector2(movement.FacingDirection * dodgeSpeed, 0f);
+            movement.SetVelocity(dodgeVelocity);
+
+            yield return new WaitForSeconds(dodgeDuration);
+
+            movement.StopHorizontalMovement();
+            FinishAction();
+        }
 
         private void StartAction(IEnumerator actionRoutine)
         {
@@ -233,15 +256,12 @@ namespace _02_Script.CoreGame.Player
             }
         }
 
-        private void OnDisable()
+        private void OnDrawGizmosSelected()
         {
-            if (activeActionCoroutine != null)
-            {
-                StopCoroutine(activeActionCoroutine);
-                activeActionCoroutine = null;
-            }
-            isActionLocked = false;
-            SetVisualColor(normalColor);
+            int dir = movement != null ? movement.FacingDirection : 1;
+            Vector2 origin = (Vector2)transform.position + Vector2.right * (dir * attackOffsetDistance);
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(origin, attackRadius);
         }
 
         #endregion

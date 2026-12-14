@@ -1,5 +1,4 @@
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyMovement))]
@@ -7,16 +6,17 @@ using UnityEngine;
 public class EnemyCombat : MonoBehaviour
 {
     [Header("Attack Configuration")]
-    [Tooltip("Jarak maksimal untuk memicu serangan.")]
     [SerializeField] private float attackRange = 1.6f;
-
-    [Tooltip("Waktu jeda antar serangan (detik).")]
     [SerializeField] private float attackCooldown = 2.0f;
-
-    [Tooltip("Durasi animasi/eksekusi serangan (detik).")]
     [SerializeField] private float attackDuration = 0.35f;
+    [SerializeField] private float attackDamage = 15f;
 
-    [Header("Visual Feedback (Temporary)")]
+    [Header("Combat Hit Detection")]
+    [Tooltip("Layer Player untuk menerima damage.")]
+    [SerializeField] private LayerMask playerLayer;
+    [SerializeField] private float hitRadius = 1.2f;
+
+    [Header("Visual Feedback (Telegraph)")]
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color attackColor = Color.red;
     [SerializeField] private Vector3 attackScalePunch = new Vector3(1.2f, 0.85f, 1f);
@@ -47,19 +47,25 @@ public class EnemyCombat : MonoBehaviour
     private void Update()
     {
         if (cooldownTimer > 0f)
+        {
             cooldownTimer -= Time.deltaTime;
+        }
 
         if (!IsAttacking && cooldownTimer <= 0f && movement.HasTarget)
+        {
             if (movement.DistanceToTarget <= attackRange)
+            {
                 StartAttack();
-        
+            }
+        }
     }
 
     private void StartAttack()
     {
         if (attackCoroutine != null)
+        {
             StopCoroutine(attackCoroutine);
-
+        }
         attackCoroutine = StartCoroutine(ExecuteAttackRoutine());
     }
 
@@ -71,16 +77,18 @@ public class EnemyCombat : MonoBehaviour
 
         cooldownTimer = attackCooldown;
 
+        // Telegraph serangan
         if (visualRenderer != null)
         {
             visualRenderer.color = attackColor;
             if (visualTransform != null) visualTransform.localScale = attackScalePunch;
         }
 
-        Debug.Log("[EnemyCombat] Enemy mengeksekusi serangan ke arah Player!");
+        // Terapkan Damage ke Player yang berada di jangkauan
+        PerformAttackHit();
 
         yield return new WaitForSeconds(attackDuration);
-        
+
         if (visualRenderer != null)
         {
             visualRenderer.color = normalColor;
@@ -90,6 +98,21 @@ public class EnemyCombat : MonoBehaviour
         movement.CanMove = true;
         IsAttacking = false;
         attackCoroutine = null;
+    }
+
+    private void PerformAttackHit()
+    {
+        Vector2 hitCenter = (Vector2)transform.position + Vector2.right * (movement.FacingDirection * (attackRange * 0.7f));
+        Collider2D hit = Physics2D.OverlapCircle(hitCenter, hitRadius, playerLayer);
+
+        if (hit != null)
+        {
+            BaseEntity playerEntity = hit.GetComponentInParent<BaseEntity>();
+            if (playerEntity != null)
+            {
+                playerEntity.TakeDamage(attackDamage, transform.position);
+            }
+        }
     }
 
     private void OnDisable()
@@ -112,8 +135,9 @@ public class EnemyCombat : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.8f);
-        Transform centerSource = visualTransform != null ? visualTransform : transform;
-        Gizmos.DrawWireSphere(centerSource.position, attackRange);
+        Gizmos.color = Color.magenta;
+        int dir = movement != null ? movement.FacingDirection : 1;
+        Vector2 hitCenter = (Vector2)transform.position + Vector2.right * (dir * (attackRange * 0.7f));
+        Gizmos.DrawWireSphere(hitCenter, hitRadius);
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace _02_Script.CoreGame.Player
+namespace _02_Script.CoreGame.Entity.Player
 {
     [DisallowMultipleComponent]
     public class PlayerInput : MonoBehaviour
