@@ -8,8 +8,9 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private SpriteRenderer visualRenderer;
 
     [Header("Layer-Based Target Detection")]
+    [Tooltip("Layer target yang akan dideteksi jika target belum disuntikkan secara langsung.")]
     [SerializeField] private LayerMask targetLayer;
-    [SerializeField] private float detectionRange = 12f;
+    [SerializeField] private float detectionRange = 14f;
     [SerializeField] private float stopDistance = 1.6f;
 
     [Header("Movement Settings")]
@@ -48,22 +49,30 @@ public class EnemyMovement : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Dipanggil oleh WaveManager / Spawner saat Enemy di-instantiate.
+    /// Menghapus kebutuhan pencarian via Tag.
+    /// </summary>
+    public void SetTarget(Transform target)
+    {
+        currentTarget = target;
+    }
+
     private void Update()
     {
         Vector2 currentPos = BodyPosition;
-        DetectTarget(currentPos);
+
+        // Jika target belum diset oleh spawner, cari menggunakan Physics2D LayerMask
+        if (currentTarget == null && targetLayer.value != 0)
+        {
+            DetectTargetByLayer(currentPos);
+        }
 
         if (HasTarget)
         {
             DistanceToTarget = Vector2.Distance(currentPos, currentTarget.position);
 
-            if (DistanceToTarget > detectionRange * 1.2f)
-            {
-                currentTarget = null;
-                DistanceToTarget = Mathf.Infinity;
-                return;
-            }
-
+            // Perbarui arah hadap menghadap target
             float directionX = currentTarget.position.x - currentPos.x;
             if (Mathf.Abs(directionX) > 0.05f)
             {
@@ -82,6 +91,7 @@ public class EnemyMovement : MonoBehaviour
 
         Vector2 currentPos = BodyPosition;
 
+        // Bergerak hanya jika diizinkan, memiliki target, dan belum masuk stopDistance
         if (CanMove && HasTarget && DistanceToTarget > stopDistance)
         {
             float directionX = (currentTarget.position.x > currentPos.x) ? 1f : -1f;
@@ -93,7 +103,7 @@ public class EnemyMovement : MonoBehaviour
         }
     }
 
-    private void DetectTarget(Vector2 currentPos)
+    private void DetectTargetByLayer(Vector2 currentPos)
     {
         Collider2D hit = Physics2D.OverlapCircle(currentPos, detectionRange, targetLayer);
         if (hit != null)

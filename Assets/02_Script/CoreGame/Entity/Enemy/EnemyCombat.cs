@@ -7,22 +7,30 @@ public class EnemyCombat : MonoBehaviour
 {
     [Header("Attack Configuration")]
     [SerializeField] private float attackRange = 1.6f;
-    [SerializeField] private float attackCooldown = 2.0f;
-    [SerializeField] private float attackDuration = 0.35f;
+    [SerializeField] private float attackCooldown = 1.8f;
     [SerializeField] private float attackDamage = 15f;
+
+    [Header("Attack Telegraph (Scale Pump)")]
+    [Tooltip("Pengali skala saat memompa tenaga.")]
+    [SerializeField] private float attackScaleMultiplier = 1.35f;
+    [SerializeField] private float scaleUpDuration = 0.15f;
+    [Tooltip("Durasi menahan tenaga sebelum memukul.")]
+    [SerializeField] private float holdDuration = 0.5f;
+    [SerializeField] private float scaleDownDuration = 0.08f;
 
     [Header("Combat Hit Detection")]
     [SerializeField] private LayerMask playerLayer;
-    [SerializeField] private float hitRadius = 1.2f;
+    [SerializeField] private float hitRadius = 1.3f;
 
-    [Header("Visual Feedback (Telegraph)")]
+    [Header("Visual Feedback Colors")]
     [SerializeField] private Color normalColor = Color.white;
-    [SerializeField] private Color attackColor = Color.red;
-    [SerializeField] private Vector3 attackScalePunch = new Vector3(1.2f, 0.85f, 1f);
+    [SerializeField] private Color telegraphColor = new Color(1f, 0.4f, 0.4f); // Merah muda ancang-ancang
+    [SerializeField] private Color strikeColor = Color.red; // Merah tegas saat hantaman
 
     private EnemyMovement movement;
     private SpriteRenderer visualRenderer;
     private Transform visualTransform;
+    private Vector3 initialScale = Vector3.one;
 
     public bool IsAttacking { get; private set; }
     private float cooldownTimer = 0f;
@@ -39,6 +47,7 @@ public class EnemyCombat : MonoBehaviour
         if (visualRenderer != null)
         {
             visualTransform = visualRenderer.transform;
+            initialScale = visualTransform.localScale;
             visualRenderer.color = normalColor;
         }
     }
@@ -62,34 +71,70 @@ public class EnemyCombat : MonoBehaviour
     private void StartAttack()
     {
         if (attackCoroutine != null) StopCoroutine(attackCoroutine);
-        attackCoroutine = StartCoroutine(ExecuteAttackRoutine());
+        attackCoroutine = StartCoroutine(ScalePumpAttackRoutine());
     }
 
-    private IEnumerator ExecuteAttackRoutine()
+    private IEnumerator ScalePumpAttackRoutine()
     {
         IsAttacking = true;
         movement.CanMove = false;
         movement.StopImmediately();
 
-        cooldownTimer = attackCooldown;
+        Vector3 targetPumpScale = initialScale * attackScaleMultiplier;
 
-        if (visualRenderer != null)
+        // ========================================================
+        // 1. SCALE UP (Memompa / Gathering Power)
+        // ========================================================
+        if (visualRenderer != null) visualRenderer.color = telegraphColor;
+
+        float elapsed = 0f;
+        while (elapsed < scaleUpDuration)
         {
-            visualRenderer.color = attackColor;
-            if (visualTransform != null) visualTransform.localScale = attackScalePunch;
+            elapsed += Time.deltaTime;
+            float t = elapsed / scaleUpDuration;
+            if (visualTransform != null)
+            {
+                visualTransform.localScale = Vector3.Lerp(initialScale, targetPumpScale, t);
+            }
+            yield return null;
         }
 
-        // Jalankan Hit Check menggunakan posisi aktual fisik
+        // ========================================================
+        // 2. HOLD SCALE (Menahan Tenaga ~0.5s)
+        // ========================================================
+        if (visualTransform != null) visualTransform.localScale = targetPumpScale;
+        yield return new WaitForSeconds(holdDuration);
+
+        // ========================================================
+        // 3. FAST SCALE DOWN & STRIKE MOMENT (Hantaman)
+        // ========================================================
+        if (visualRenderer != null) visualRenderer.color = strikeColor;
+
+        elapsed = 0f;
+        while (elapsed < scaleDownDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / scaleDownDuration;
+            if (visualTransform != null)
+            {
+                visualTransform.localScale = Vector3.Lerp(targetPumpScale, initialScale, t);
+            }
+            yield return null;
+        }
+
+        if (visualTransform != null) visualTransform.localScale = initialScale;
+
+        // EKSEKUSI DAMAGE HANYA DI MOMEN SCALE DOWN INI
         PerformAttackHit();
 
-        yield return new WaitForSeconds(attackDuration);
+        yield return new WaitForSeconds(0.08f); // Jeda pemulihan singkat pasca hantaman
 
-        if (visualRenderer != null)
-        {
-            visualRenderer.color = normalColor;
-            if (visualTransform != null) visualTransform.localScale = Vector3.one;
-        }
+        // ========================================================
+        // 4. PEMULIHAN KE NORMAL & COOLDOWN
+        // ========================================================
+        if (visualRenderer != null) visualRenderer.color = normalColor;
 
+        cooldownTimer = attackCooldown;
         movement.CanMove = true;
         IsAttacking = false;
         attackCoroutine = null;
@@ -106,7 +151,6 @@ public class EnemyCombat : MonoBehaviour
             BaseEntity playerEntity = hit.GetComponentInParent<BaseEntity>();
             if (playerEntity != null)
             {
-                // Kirim bodyPos Enemy sebagai damageSourcePosition
                 playerEntity.TakeDamage(attackDamage, bodyPos);
             }
         }
@@ -126,7 +170,7 @@ public class EnemyCombat : MonoBehaviour
         if (visualRenderer != null)
         {
             visualRenderer.color = normalColor;
-            if (visualTransform != null) visualTransform.localScale = Vector3.one;
+            if (visualTransform != null) visualTransform.localScale = initialScale;
         }
     }
 
