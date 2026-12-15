@@ -6,7 +6,7 @@ public class FlashHit : MonoBehaviour
 {
     [Header("Flash Settings")]
     [SerializeField] private Color flashColor = Color.white;
-    [SerializeField] private float flashDuration = 0.08f;
+    [SerializeField] private float flashDuration = 0.12f;
     [Range(0f, 1f)]
     [SerializeField] private float blend = 1f;
 
@@ -28,25 +28,24 @@ public class FlashHit : MonoBehaviour
         if (spriteRenderer == null) return;
 
         if (flashCoroutine != null)
-        {
             StopCoroutine(flashCoroutine);
-        }
+
         flashCoroutine = StartCoroutine(FlashRoutine());
     }
 
     private IEnumerator FlashRoutine()
     {
-        // snap to hit color then ease back (feels snappier than flat hold)
         Color hitColor = Color.Lerp(originalColor, flashColor, blend);
         spriteRenderer.color = hitColor;
 
         float elapsed = 0f;
         float dur = Mathf.Max(0.01f, flashDuration);
+
+        // Menggunakan Time.deltaTime agar warna flash membeku saat Hit Freeze
         while (elapsed < dur)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / dur);
-            // quick fade out
             spriteRenderer.color = Color.Lerp(hitColor, originalColor, t * t);
             yield return null;
         }
