@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DrinkPool
   _drinks:
   - {fileID: 11400000, guid: 8adaeae8ae09e1f979cb41619fb357af, type: 2}
+  - {fileID: 11400000, guid: 78c3d9249d64a960f98dd7586142b294, type: 2}
+  - {fileID: 11400000, guid: a338446175ad96447804e60a086e69ac, type: 2}

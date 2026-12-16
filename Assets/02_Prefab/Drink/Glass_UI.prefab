@@ -135,7 +135,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GlassUI
   _button: {fileID: 2567432169337180499}
-  _label: {fileID: 5816584686365706979}
+  _strengthText: {fileID: 5816584686365706979}
 --- !u!1 &5940749869151633875
 GameObject:
   m_ObjectHideFlags: 0

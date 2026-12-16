@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: 02_Vodka
   m_EditorClassIdentifier: Assembly-CSharp::DrinkData
   _drinkName: 02_Vodka
-  _strength: 4
+  _strength: 2

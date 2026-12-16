@@ -8,7 +8,11 @@ public class TableView : MonoBehaviour
     [SerializeField] private GlassUI _glassPrefab;
     [SerializeField] private Transform _glassContainer;
     [SerializeField] private Button _lockInButton;
-    [SerializeField] private TMP_Text _statusText;
+    [SerializeField] private Button _changeButton;
+    [SerializeField] private TMP_Text _changeText;
+    // [SerializeField] private TMP_Text _statusText;
+    [SerializeField] private StatusUI _playerStatus;
+    [SerializeField] private StatusUI _enemyStatus;
 
     private readonly GlassUI[] _glasses = new GlassUI[ShotTable.GlassCount];
 
@@ -24,8 +28,10 @@ public class TableView : MonoBehaviour
         }
 
         _lockInButton.onClick.AddListener(_roundManager.LockIn);
+        _changeButton.onClick.AddListener(_roundManager.ChangeBottles);
 
         _roundManager.TurnStarted += ShowPreview;
+        _roundManager.BottlesChanged += ShowPreview;
         _roundManager.SelectionStarted += ShowSelection;
         _roundManager.RoundFinished += ShowResult;
     }
@@ -33,12 +39,13 @@ public class TableView : MonoBehaviour
     private void OnDestroy()
     {
         _roundManager.TurnStarted -= ShowPreview;
+        _roundManager.BottlesChanged -= ShowPreview;
         _roundManager.SelectionStarted -= ShowSelection;
         _roundManager.RoundFinished -= ShowResult;
     }
 
     /// <summary>
-    /// Shows each bottle strength and the current intoxication.
+    /// Shows each bottle strength and refreshes the status.
     /// </summary>
     private void ShowPreview()
     {
@@ -49,7 +56,19 @@ public class TableView : MonoBehaviour
         }
 
         _lockInButton.interactable = true;
-        _statusText.text = $"You: {_roundManager.PlayerIntoxication} | Enemy: {_roundManager.EnemyIntoxication}";
+        _changeButton.interactable = _roundManager.ChangesLeft > 0;
+        _changeText.text = $"Change ({_roundManager.ChangesLeft})";
+        // _statusText.text = string.Empty;
+        RefreshStatus();
+    }
+
+    /// <summary>
+    /// Updates both status panels.
+    /// </summary>
+    private void RefreshStatus()
+    {
+        _playerStatus.Refresh(_roundManager.PlayerIntoxication, _roundManager.PlayerMaxIntoxication);
+        _enemyStatus.Refresh(_roundManager.EnemyIntoxication, _roundManager.EnemyMaxIntoxication);
     }
 
     /// <summary>
@@ -63,6 +82,7 @@ public class TableView : MonoBehaviour
         }
 
         _lockInButton.interactable = false;
+        _changeButton.interactable = false;
     }
 
     /// <summary>
@@ -76,6 +96,8 @@ public class TableView : MonoBehaviour
         }
 
         _lockInButton.interactable = false;
-        _statusText.text = isPlayerWin ? "You win!" : "You lose!";
+        _changeButton.interactable = false;
+        RefreshStatus();
+        // _statusText.text = isPlayerWin ? "You win!" : "You lose!";
     }
 }

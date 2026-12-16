@@ -17,18 +17,25 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private EntityEnemy _enemy;
     [SerializeField] private DrinkPool _drinkPool;
 
+    [SerializeField] private int _maxChangesPerTurn = 2;
+
     private readonly ShotTable _table = new ShotTable();
 
     private RoundState _state;
+    private int _changesLeft;
 
     public event Action TurnStarted;
     public event Action SelectionStarted;
+    public event Action BottlesChanged;
     public event Action TurnResolved;
     public event Action<bool> RoundFinished;
 
     public IReadOnlyList<DrinkData> Bottles => _table.Bottles;
+    public int ChangesLeft => _changesLeft;
     public int PlayerIntoxication => _player.Intoxication;
     public int EnemyIntoxication => _enemy.Intoxication;
+    public int PlayerMaxIntoxication => _player.MaxIntoxication;
+    public int EnemyMaxIntoxication => _enemy.MaxIntoxication;
 
     /// <summary>
     /// Resets both entities and starts a new round. Called by GameManager.
@@ -47,9 +54,22 @@ public class RoundManager : MonoBehaviour
     {
         _state = RoundState.Preparing;
         _table.Prepare(_drinkPool);
+        _changesLeft = _maxChangesPerTurn;
 
         _state = RoundState.Previewing;
         TurnStarted?.Invoke();
+    }
+
+    /// <summary>
+    /// Rerolls all three drinks. Called by the Change button.
+    /// </summary>
+    public void ChangeBottles()
+    {
+        if (_state != RoundState.Previewing || _changesLeft <= 0) return;
+
+        _changesLeft--;
+        _table.Prepare(_drinkPool);
+        BottlesChanged?.Invoke();
     }
 
     /// <summary>
