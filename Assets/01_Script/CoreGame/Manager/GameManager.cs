@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Manager References")]
     [SerializeField] private RoundManager _roundManager;
+    [SerializeField] private TableView _tableView;
 
     private bool _hasInitialized;
 
@@ -51,7 +52,9 @@ public class GameManager : MonoBehaviour
         _hasInitialized = true;
 
         if (_roundManager == null) _roundManager = FindAnyObjectByType<RoundManager>();
-
+        if (_tableView == null) _tableView = FindAnyObjectByType<TableView>();
+        
+        if (_tableView != null) _tableView.Initialize();
         if (_roundManager != null) _roundManager.Initialize();
     }
 
