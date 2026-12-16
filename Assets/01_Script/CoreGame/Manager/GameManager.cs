@@ -8,11 +8,12 @@ public class GameManager : MonoBehaviour
 
     [Header("Manager References")]
     [SerializeField] private RoundManager _roundManager;
-    [SerializeField] private TableView _tableView;
+    [SerializeField] private PlayerUI _playerUI;
 
     private bool _hasInitialized;
 
     public RoundManager RoundManager => _roundManager;
+    public PlayerUI PlayerUI => _playerUI;
 
     private void Awake()
     {
@@ -52,9 +53,11 @@ public class GameManager : MonoBehaviour
         _hasInitialized = true;
 
         if (_roundManager == null) _roundManager = FindAnyObjectByType<RoundManager>();
-        if (_tableView == null) _tableView = FindAnyObjectByType<TableView>();
-        
-        if (_tableView != null) _tableView.Initialize();
+
+        if (_playerUI == null) _playerUI = FindAnyObjectByType<PlayerUI>();
+
+        // UI must subscribe to round events before the first turn starts
+        if (_playerUI != null) _playerUI.Initialize();
         if (_roundManager != null) _roundManager.Initialize();
     }
 
