@@ -11,14 +11,13 @@ public enum RoundState
 
 public class RoundManager : MonoBehaviour
 {
-    private const int GlassCount = 3;
-
-    [SerializeField] private DrinkData[] _drinkPool;
     [SerializeField] private EntityPlayer _player;
     [SerializeField] private EntityEnemy _enemy;
 
-    private readonly DrinkData[] _glasses = new DrinkData[GlassCount];
+    private readonly ShotTable _table = new ShotTable();
+
     private RoundState _state;
+    private DrinkPool _drinkPool;
 
     public event Action TurnStarted;
     public event Action TurnResolved;
@@ -38,16 +37,12 @@ public class RoundManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Fills the glasses with random drinks.
+    /// Prepares the table and waits for the player.
     /// </summary>
     private void StartTurn()
     {
         _state = RoundState.Preparing;
-
-        for (int i = 0; i < GlassCount; i++)
-        {
-            _glasses[i] = _drinkPool[UnityEngine.Random.Range(0, _drinkPool.Length)];
-        }
+        _table.Prepare(_drinkPool);
 
         _state = RoundState.PlayerTurn;
         TurnStarted?.Invoke();
@@ -61,10 +56,10 @@ public class RoundManager : MonoBehaviour
         if (_state != RoundState.PlayerTurn) return;
         _state = RoundState.Resolving;
 
-        int enemyIndex = _enemy.ChooseGlass(playerIndex, GlassCount);
+        int enemyIndex = _enemy.ChooseGlass(playerIndex, ShotTable.GlassCount);
 
-        _player.Drink(_glasses[playerIndex]);
-        _enemy.Drink(_glasses[enemyIndex]);
+        _player.Drink(_table.GetDrink(playerIndex));
+        _enemy.Drink(_table.GetDrink(enemyIndex));
         TurnResolved?.Invoke();
 
         CheckResult();
