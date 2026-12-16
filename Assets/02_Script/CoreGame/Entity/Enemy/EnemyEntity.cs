@@ -11,16 +11,19 @@ public class EnemyEntity : BaseEntity
 
     private EnemyMovement enemyMovement;
     private EnemyCombat enemyCombat;
+    private EnemySpawnArrival spawnArrival;
     private SpriteRenderer visualRenderer;
-    private Collider2D bodyCollider;
+    private Collider2D[] bodyColliders;
+    private Coroutine deathRoutine;
 
     protected override void Awake()
     {
         base.Awake();
         enemyMovement = GetComponent<EnemyMovement>();
         enemyCombat = GetComponent<EnemyCombat>();
+        spawnArrival = GetComponent<EnemySpawnArrival>();
         visualRenderer = GetComponentInChildren<SpriteRenderer>();
-        bodyCollider = GetComponentInChildren<Collider2D>();
+        bodyColliders = GetComponentsInChildren<Collider2D>(true);
     }
 
     protected override void OnKnockbackStart()
@@ -30,23 +33,57 @@ public class EnemyEntity : BaseEntity
 
     protected override void OnKnockbackEnd()
     {
-        if (!IsDead && enemyMovement != null) enemyMovement.CanMove = true;
+        if (!IsDead && enemyMovement != null && !enemyMovement.IsArriving && (enemyCombat == null || !enemyCombat.IsAttacking))
+        {
+            enemyMovement.CanMove = true;
+        }
     }
 
     protected override void Die()
     {
+        if (IsDead) return;
         base.Die();
+
+        if (spawnArrival != null)
+        {
+            spawnArrival.StopAllCoroutines();
+        }
+
         if (enemyMovement != null)
         {
             enemyMovement.CanMove = false;
             enemyMovement.StopImmediately();
             enemyMovement.enabled = false;
         }
-        if (enemyCombat != null) enemyCombat.enabled = false;
 
-        if (bodyCollider != null) bodyCollider.enabled = false;
-        if (bodyRigidbody != null) bodyRigidbody.simulated = false;
-        StartCoroutine(DestroyBlinkRoutine());
+        if (enemyCombat != null)
+        {
+            enemyCombat.StopAllCoroutines();
+            enemyCombat.enabled = false;
+        }
+
+        if (bodyColliders != null)
+        {
+            for (int i = 0; i < bodyColliders.Length; i++)
+            {
+                if (bodyColliders[i] != null) bodyColliders[i].enabled = false;
+            }
+        }
+
+        if (bodyRigidbody != null)
+        {
+#if UNITY_6000_0_OR_NEWER
+            bodyRigidbody.linearVelocity = Vector2.zero;
+#else
+            bodyRigidbody.velocity = Vector2.zero;
+#endif
+            bodyRigidbody.simulated = false;
+        }
+
+        if (deathRoutine == null)
+        {
+            deathRoutine = StartCoroutine(DestroyBlinkRoutine());
+        }
     }
 
     private IEnumerator DestroyBlinkRoutine()
@@ -62,7 +99,10 @@ public class EnemyEntity : BaseEntity
                 visualRenderer.color = new Color(defaultColor.r, defaultColor.g, defaultColor.b, 0.2f);
                 yield return new WaitForSeconds(blinkInterval);
             }
+
+            visualRenderer.color = defaultColor;
         }
+
         Destroy(gameObject);
     }
 }

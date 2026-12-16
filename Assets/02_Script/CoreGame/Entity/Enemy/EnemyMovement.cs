@@ -20,8 +20,11 @@ public class EnemyMovement : MonoBehaviour
 
     public bool HasTarget => currentTarget != null;
     public float DistanceToTarget { get; private set; } = Mathf.Infinity;
+    public float HorizontalDistanceToTarget { get; private set; } = Mathf.Infinity;
+    public float StopDistance => stopDistance;
     public int FacingDirection { get; private set; } = 1;
     public bool CanMove { get; set; } = true;
+    public bool IsArriving { get; private set; }
     public SpriteRenderer VisualRenderer => visualRenderer;
     public Transform CurrentTarget => currentTarget;
     public Rigidbody2D BodyRb => rb;
@@ -56,9 +59,60 @@ public class EnemyMovement : MonoBehaviour
     public void SetTarget(Transform target)
     {
         currentTarget = target;
+        RefreshTargetTracking();
+    }
+
+    public void BeginArrival()
+    {
+        IsArriving = true;
+        StopImmediately();
+    }
+
+    public void EndArrival()
+    {
+        IsArriving = false;
+        StopImmediately();
+        RefreshTargetTracking();
     }
 
     private void Update()
+    {
+        RefreshTargetTracking();
+    }
+
+    private void FixedUpdate()
+    {
+        if (rb == null) return;
+
+        RefreshTargetTracking();
+
+        if (CanMove && !IsArriving && HasTarget && HorizontalDistanceToTarget > stopDistance)
+        {
+            float directionX = currentTarget.position.x - BodyPosition.x;
+            float moveDir = Mathf.Abs(directionX) < 0.01f ? FacingDirection : Mathf.Sign(directionX);
+            Velocity = new Vector2(moveDir * moveSpeed, Velocity.y);
+
+            if (Mathf.Abs(directionX) > 0.05f)
+            {
+                UpdateFacingDirection(directionX > 0 ? 1 : -1);
+            }
+        }
+        else
+        {
+            Velocity = new Vector2(0f, Velocity.y);
+
+            if (HasTarget && !IsArriving)
+            {
+                float directionX = currentTarget.position.x - BodyPosition.x;
+                if (Mathf.Abs(directionX) > 0.05f)
+                {
+                    UpdateFacingDirection(directionX > 0 ? 1 : -1);
+                }
+            }
+        }
+    }
+
+    private void RefreshTargetTracking()
     {
         Vector2 currentPos = BodyPosition;
 
@@ -70,10 +124,11 @@ public class EnemyMovement : MonoBehaviour
 
         if (HasTarget)
         {
-            DistanceToTarget = Vector2.Distance(currentPos, currentTarget.position);
+            Vector2 targetPos = currentTarget.position;
+            DistanceToTarget = Vector2.Distance(currentPos, targetPos);
+            HorizontalDistanceToTarget = Mathf.Abs(targetPos.x - currentPos.x);
 
-            // Perbarui arah hadap menghadap target
-            float directionX = currentTarget.position.x - currentPos.x;
+            float directionX = targetPos.x - currentPos.x;
             if (Mathf.Abs(directionX) > 0.05f)
             {
                 UpdateFacingDirection(directionX > 0 ? 1 : -1);
@@ -82,24 +137,7 @@ public class EnemyMovement : MonoBehaviour
         else
         {
             DistanceToTarget = Mathf.Infinity;
-        }
-    }
-
-    private void FixedUpdate()
-    {
-        if (rb == null) return;
-
-        Vector2 currentPos = BodyPosition;
-
-        // Bergerak hanya jika diizinkan, memiliki target, dan belum masuk stopDistance
-        if (CanMove && HasTarget && DistanceToTarget > stopDistance)
-        {
-            float directionX = (currentTarget.position.x > currentPos.x) ? 1f : -1f;
-            Velocity = new Vector2(directionX * moveSpeed, Velocity.y);
-        }
-        else
-        {
-            Velocity = new Vector2(0f, Velocity.y);
+            HorizontalDistanceToTarget = Mathf.Infinity;
         }
     }
 
@@ -108,7 +146,9 @@ public class EnemyMovement : MonoBehaviour
         Collider2D hit = Physics2D.OverlapCircle(currentPos, detectionRange, targetLayer);
         if (hit != null)
         {
-            currentTarget = hit.transform;
+            // Prefer body rigidbody transform when available so we chase the actual moving body.
+            Rigidbody2D targetRb = hit.attachedRigidbody;
+            currentTarget = targetRb != null ? targetRb.transform : hit.transform;
         }
     }
 

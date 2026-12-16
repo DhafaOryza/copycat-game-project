@@ -94,7 +94,10 @@ public class WaveManager : MonoBehaviour
     {
         if (enemyPrefab == null) return;
 
-        Vector2 playerPos = playerTransform != null ? (Vector2)playerTransform.position : Vector2.zero;
+        ResolvePlayerReferences();
+
+        Transform targetTransform = GetPlayerTargetTransform();
+        Vector2 playerPos = GetPlayerBodyPosition();
 
         // Posisi spawn acak dari sisi kiri/kanan arena
         float side = UnityEngine.Random.value > 0.5f ? 1f : -1f;
@@ -108,9 +111,9 @@ public class WaveManager : MonoBehaviour
 
         // SUNTIKKAN TARGET KE ENEMY MOVEMENT (Target Dependency Injection)
         EnemyMovement movement = enemyObj.GetComponent<EnemyMovement>();
-        if (movement != null && playerTransform != null)
+        if (movement != null && targetTransform != null)
         {
-            movement.SetTarget(playerTransform);
+            movement.SetTarget(targetTransform);
         }
 
         // Sambungkan Event Kematian untuk perhitungan Wave
@@ -124,6 +127,57 @@ public class WaveManager : MonoBehaviour
         EnemySpawnArrival arrival = enemyObj.GetComponent<EnemySpawnArrival>();
         if (arrival == null) arrival = enemyObj.AddComponent<EnemySpawnArrival>();
         arrival.PlayArrival(spawnPos, targetLandPos);
+    }
+
+    private void ResolvePlayerReferences()
+    {
+        if (playerEntity == null && playerTransform != null)
+        {
+            playerEntity = playerTransform.GetComponent<BaseEntity>() ?? playerTransform.GetComponentInChildren<BaseEntity>();
+        }
+
+        if (playerTransform == null && playerEntity != null)
+        {
+            playerTransform = playerEntity.transform;
+        }
+    }
+
+    private Transform GetPlayerTargetTransform()
+    {
+        if (playerEntity != null)
+        {
+            if (playerEntity.BodyRigidbody != null)
+            {
+                return playerEntity.BodyRigidbody.transform;
+            }
+
+            return playerEntity.transform;
+        }
+
+        if (playerTransform != null)
+        {
+            Rigidbody2D rb = playerTransform.GetComponentInChildren<Rigidbody2D>();
+            if (rb != null) return rb.transform;
+            return playerTransform;
+        }
+
+        return null;
+    }
+
+    private Vector2 GetPlayerBodyPosition()
+    {
+        if (playerEntity != null)
+        {
+            return playerEntity.BodyPosition;
+        }
+
+        Transform target = GetPlayerTargetTransform();
+        if (target != null)
+        {
+            return target.position;
+        }
+
+        return Vector2.zero;
     }
 
     private void HandleEnemyDeath()

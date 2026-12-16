@@ -332,7 +332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d763c1f839b1744b98a168648a45dac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCombat
-  attackRange: 1.6
+  attackRange: 1.8
   attackCooldown: 2
   attackDamage: 15
   attackScaleMultiplier: 1.35

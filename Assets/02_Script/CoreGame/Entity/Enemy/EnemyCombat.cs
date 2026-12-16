@@ -6,7 +6,7 @@ using UnityEngine;
 public class EnemyCombat : MonoBehaviour
 {
     [Header("Attack Configuration")]
-    [SerializeField] private float attackRange = 1.6f;
+    [SerializeField] private float attackRange = 1.8f;
     [SerializeField] private float attackCooldown = 1.8f;
     [SerializeField] private float attackDamage = 15f;
 
@@ -23,14 +23,15 @@ public class EnemyCombat : MonoBehaviour
     [SerializeField] private float hitRadius = 1.3f;
 
     [Header("Visual Feedback Colors")]
-    [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color telegraphColor = new Color(1f, 0.4f, 0.4f); // Merah muda ancang-ancang
     [SerializeField] private Color strikeColor = Color.red; // Merah tegas saat hantaman
 
     private EnemyMovement movement;
+    private EnemyEntity enemyEntity;
     private SpriteRenderer visualRenderer;
     private Transform visualTransform;
     private Vector3 initialScale = Vector3.one;
+    private Color originalColor = Color.white;
 
     public bool IsAttacking { get; private set; }
     private float cooldownTimer = 0f;
@@ -39,29 +40,48 @@ public class EnemyCombat : MonoBehaviour
     private void Awake()
     {
         movement = GetComponent<EnemyMovement>();
+        enemyEntity = GetComponent<EnemyEntity>();
+        CacheVisual();
     }
 
-    private void Start()
+    private void CacheVisual()
     {
-        visualRenderer = movement.VisualRenderer;
+        if (movement == null) movement = GetComponent<EnemyMovement>();
+
+        if (visualRenderer == null && movement != null)
+        {
+            visualRenderer = movement.VisualRenderer;
+        }
+
+        if (visualRenderer == null)
+        {
+            visualRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
         if (visualRenderer != null)
         {
             visualTransform = visualRenderer.transform;
             initialScale = visualTransform.localScale;
-            visualRenderer.color = normalColor;
+            originalColor = visualRenderer.color;
         }
     }
 
     private void Update()
     {
+        if (movement == null || movement.IsArriving || (enemyEntity != null && enemyEntity.IsDead))
+        {
+            return;
+        }
+
         if (cooldownTimer > 0f)
         {
             cooldownTimer -= Time.deltaTime;
         }
 
-        if (!IsAttacking && cooldownTimer <= 0f && movement.HasTarget)
+        if (!IsAttacking && cooldownTimer <= 0f && movement.CanMove && movement.HasTarget)
         {
-            if (movement.DistanceToTarget <= attackRange)
+            // Use horizontal distance for side-view melee so jumping over the enemy doesn't break attack logic.
+            if (movement.HorizontalDistanceToTarget <= attackRange)
             {
                 StartAttack();
             }
@@ -132,18 +152,24 @@ public class EnemyCombat : MonoBehaviour
         // ========================================================
         // 4. PEMULIHAN KE NORMAL & COOLDOWN
         // ========================================================
-        if (visualRenderer != null) visualRenderer.color = normalColor;
+        if (visualRenderer != null) visualRenderer.color = originalColor;
 
         cooldownTimer = attackCooldown;
-        movement.CanMove = true;
+        if (movement != null && !movement.IsArriving && (enemyEntity == null || !enemyEntity.IsDead))
+        {
+            movement.CanMove = true;
+        }
+
         IsAttacking = false;
         attackCoroutine = null;
     }
 
     private void PerformAttackHit()
     {
+        if (enemyEntity != null && enemyEntity.IsDead) return;
+
         Vector2 bodyPos = movement.BodyPosition;
-        Vector2 hitCenter = bodyPos + Vector2.right * (movement.FacingDirection * (attackRange * 0.7f));
+        Vector2 hitCenter = bodyPos + Vector2.right * (movement.FacingDirection * (attackRange * 0.6f));
         Collider2D hit = Physics2D.OverlapCircle(hitCenter, hitRadius, playerLayer);
 
         if (hit != null)
@@ -165,11 +191,16 @@ public class EnemyCombat : MonoBehaviour
         }
 
         IsAttacking = false;
-        if (movement != null) movement.CanMove = true;
+
+        // Don't re-enable movement when disabled by death/arrival cleanup.
+        if (movement != null && !movement.IsArriving && (enemyEntity == null || !enemyEntity.IsDead))
+        {
+            movement.CanMove = true;
+        }
 
         if (visualRenderer != null)
         {
-            visualRenderer.color = normalColor;
+            visualRenderer.color = originalColor;
             if (visualTransform != null) visualTransform.localScale = initialScale;
         }
     }
@@ -179,7 +210,7 @@ public class EnemyCombat : MonoBehaviour
         Gizmos.color = Color.magenta;
         int dir = movement != null ? movement.FacingDirection : 1;
         Vector2 center = (movement != null ? movement.BodyPosition : (Vector2)transform.position) 
-                         + Vector2.right * (dir * (attackRange * 0.7f));
+                         + Vector2.right * (dir * (attackRange * 0.6f));
         Gizmos.DrawWireSphere(center, hitRadius);
     }
 }
