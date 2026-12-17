@@ -13,8 +13,8 @@ public class UIButtonHover : MonoBehaviour,
     [SerializeField] private Vector3 pressedScale = new Vector3(0.92f, 0.92f, 1f);
     [SerializeField] private float transitionSpeed = 16f;
 
-    [Header("SFX Hover")]
-    [SerializeField] private AudioClip hoverClip;
+    // [Header("SFX Hover")]
+    // [SerializeField] private AudioClip hoverClip;
 
     private Coroutine scaleCoroutine;
     private bool isHovered = false;
