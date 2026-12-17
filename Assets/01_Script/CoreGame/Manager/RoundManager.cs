@@ -26,12 +26,14 @@ public class RoundManager : MonoBehaviour
 
     private RoundState _state;
     private int _changesLeft;
+    private CardData _pendingCard;
 
     public event Action TurnStarted;
     public event Action SelectionStarted;
     public event Action BottlesChanged;
     public event Action HandChanged;
     public event Action CardUsed;
+    public event Action TargetRequested;
     public event Action TurnResolved;
     public event Action<bool> RoundFinished;
 
@@ -65,6 +67,7 @@ public class RoundManager : MonoBehaviour
     private void StartTurn()
     {
         _state = RoundState.Preparing;
+        _pendingCard = null;
         _table.Prepare(_drinkPool);
         _changesLeft = _maxChangesPerTurn;
 
@@ -100,9 +103,36 @@ public class RoundManager : MonoBehaviour
     /// </summary>
     public void UseCard(CardData card)
     {
-        if (!CanUseCard || !_hand.Remove(card)) return;
+        if (!CanUseCard || !_hand.Contains(card)) return;
 
-        card.Use(_table, _player);
+        if (card.NeedsTarget)
+        {
+            _pendingCard = card;
+            TargetRequested?.Invoke();
+            return;
+        }
+
+        _pendingCard = null;
+        ResolveCard(card, -1); // -1 means the card has no target
+    }
+
+    /// <summary>
+    /// Returns the strength of a glass only if it has been revealed.
+    /// </summary>
+    public bool TryGetRevealedStrength(int glassIndex, out int strength)
+    {
+        bool isRevealed = _table.IsRevealed(glassIndex);
+        strength = isRevealed ? _table.GetDrink(glassIndex).Strength : 0;
+        return isRevealed;
+    }
+
+    /// <summary>
+    /// Applies the card and removes it from the hand.
+    /// </summary>
+    private void ResolveCard(CardData card, int glassIndex)
+    {
+        _hand.Remove(card);
+        card.Use(_table, _player, glassIndex);
         HandChanged?.Invoke();
         CardUsed?.Invoke();
     }
@@ -113,6 +143,16 @@ public class RoundManager : MonoBehaviour
     public void ChooseGlass(int playerIndex)
     {
         if (_state != RoundState.PlayerTurn) return;
+
+        // A pending card uses this click as its target instead of drinking
+        if (_pendingCard != null)
+        {
+            CardData card = _pendingCard;
+            _pendingCard = null;
+            ResolveCard(card, playerIndex);
+            return;
+        }
+
         _state = RoundState.Resolving;
 
         int enemyIndex = _enemy.ChooseGlass(playerIndex, ShotTable.GlassCount);

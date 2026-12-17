@@ -6,12 +6,13 @@ public class HeavenOrHellCard : CardData
     [SerializeField] private DrinkData _heavenDrink;
     [SerializeField] private DrinkData _hellDrink;
 
+    public override bool NeedsTarget => true;
+
     /// <summary>
-    /// Turns one random glass into the heaven or hell drink.
+    /// Turns the chosen glass into the heaven or hell drink.
     /// </summary>
-    public override void Use(ShotTable table, EntityPlayer player)
+    public override void Use(ShotTable table, EntityPlayer player, int glassIndex)
     {
-        int glassIndex = Random.Range(0, ShotTable.GlassCount);
         bool isHeaven = Random.value < 0.5f;
 
         table.SetDrink(glassIndex, isHeaven ? _heavenDrink : _hellDrink);

@@ -8,7 +8,7 @@ public class SoberUpCard : CardData
     /// <summary>
     /// Lowers the player intoxication.
     /// </summary>
-    public override void Use(ShotTable table, EntityPlayer player)
+    public override void Use(ShotTable table, EntityPlayer player, int glassIndex)
     {
         player.Recover(_recoverAmount);
     }

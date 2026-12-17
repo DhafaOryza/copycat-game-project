@@ -9,9 +9,10 @@ public abstract class CardData : ScriptableObject
     public Sprite Icon => _icon;
     public string CardName => _cardName;
     public string Description => _description;
+    public virtual bool NeedsTarget => false;
 
     /// <summary>
     /// Runs the card skill.
     /// </summary>
-    public abstract void Use(ShotTable table, EntityPlayer player);
+    public abstract void Use(ShotTable table, EntityPlayer player, int glassIndex);
 }

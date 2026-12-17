@@ -8,6 +8,8 @@ public class ShotTable
     private readonly DrinkData[] _bottles = new DrinkData[GlassCount];
     private readonly DrinkData[] _glasses = new DrinkData[GlassCount];
 
+    private readonly bool[] _isRevealed = new bool[GlassCount];
+
     public IReadOnlyList<DrinkData> Bottles => _bottles;
 
     /// <summary>
@@ -19,6 +21,7 @@ public class ShotTable
         {
             _bottles[i] = pool.GetRandomDrink();
             _glasses[i] = _bottles[i];
+            _isRevealed[i] = false;
         }
 
         Shuffle();
@@ -32,7 +35,21 @@ public class ShotTable
     /// <summary>
     /// Replaces the drink inside a specific glass.
     /// </summary>
-    public void SetDrink(int glassIndex, DrinkData drink) => _glasses[glassIndex] = drink;
+    public void SetDrink(int glassIndex, DrinkData drink)
+    {
+        _glasses[glassIndex] = drink;
+        _isRevealed[glassIndex] = false; // Old information is no longer valid
+    }
+
+    /// <summary>
+    /// Marks a glass as seen by the player.
+    /// </summary>
+    public void Reveal(int glassIndex) => _isRevealed[glassIndex] = true;
+
+    /// <summary>
+    /// Returns true if the player has seen this glass.
+    /// </summary>
+    public bool IsRevealed(int glassIndex) => _isRevealed[glassIndex];
 
     /// <summary>
     /// Randomizes the glass positions (Fisher-Yates).

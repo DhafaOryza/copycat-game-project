@@ -34,7 +34,8 @@ public class TableView : MonoBehaviour
         _roundManager.BottlesChanged += ShowPreview;
         _roundManager.SelectionStarted += ShowSelection;
         _roundManager.RoundFinished += ShowResult;
-        _roundManager.CardUsed += RefreshStatus;
+        _roundManager.CardUsed += HandleCardUsed;
+        _roundManager.TargetRequested += ShowTargetHint;
     }
 
     private void OnDestroy()
@@ -43,7 +44,8 @@ public class TableView : MonoBehaviour
         _roundManager.BottlesChanged -= ShowPreview;
         _roundManager.SelectionStarted -= ShowSelection;
         _roundManager.RoundFinished -= ShowResult;
-        _roundManager.CardUsed -= RefreshStatus;
+        _roundManager.CardUsed -= HandleCardUsed;
+        _roundManager.TargetRequested -= ShowTargetHint;
     }
 
     /// <summary>
@@ -63,6 +65,32 @@ public class TableView : MonoBehaviour
         _statusText.text = string.Empty;
         RefreshStatus();
     }
+
+    /// <summary>
+    /// Refreshes the status and any glass changed by a card.
+    /// </summary>
+    private void HandleCardUsed()
+    {
+        for (int i = 0; i < _glasses.Length; i++)
+        {
+            if (_roundManager.TryGetRevealedStrength(i, out int strength))
+            {
+                _glasses[i].Reveal(strength);
+            }
+            else
+            {
+                _glasses[i].HideStrength();
+            }
+        }
+
+        _statusText.text = "Now pick a glass to drink";
+        RefreshStatus();
+    }
+
+    /// <summary>
+    /// Asks the player to pick a target glass.
+    /// </summary>
+    private void ShowTargetHint() => _statusText.text = "Pick a glass for your card";
 
     /// <summary>
     /// Updates both status panels.

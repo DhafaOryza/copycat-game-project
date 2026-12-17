@@ -11,6 +11,8 @@ public class CardHandUI : MonoBehaviour
     [SerializeField] private TMP_Text _titleText;
     [SerializeField] private TMP_Text _descriptionText;
     [SerializeField] private Button _useButton;
+    [SerializeField] private Button _skipButton;
+    [SerializeField] private GameObject _tableViewRoot;
 
     private CardData _selectedCard;
 
@@ -20,20 +22,21 @@ public class CardHandUI : MonoBehaviour
     public void Initialize()
     {
         _useButton.onClick.AddListener(UseSelectedCard);
+        _skipButton.onClick.AddListener(Close);
 
         _roundManager.HandChanged += Rebuild;
-        _roundManager.TurnStarted += RefreshUseButton;
-        _roundManager.SelectionStarted += RefreshUseButton;
+        _roundManager.TurnStarted += Close;
+        _roundManager.SelectionStarted += Open;
         _roundManager.RoundFinished += HandleRoundFinished;
 
-        _descriptionPanel.SetActive(false);
+        Close();
     }
 
     private void OnDestroy()
     {
         _roundManager.HandChanged -= Rebuild;
-        _roundManager.TurnStarted -= RefreshUseButton;
-        _roundManager.SelectionStarted -= RefreshUseButton;
+        _roundManager.TurnStarted -= Close;
+        _roundManager.SelectionStarted -= Open;
         _roundManager.RoundFinished -= HandleRoundFinished;
     }
 
@@ -69,9 +72,41 @@ public class CardHandUI : MonoBehaviour
         RefreshUseButton();
     }
 
-    private void UseSelectedCard() => _roundManager.UseCard(_selectedCard);
+    /// <summary>
+    /// Shows the card hand and hides the table.
+    /// </summary>
+    private void Open()
+    {
+        // Nothing to choose, so stay on the table
+        if (_roundManager.Hand.Count == 0) return;
+
+        _selectedCard = null;
+        _descriptionPanel.SetActive(false);
+        _useButton.interactable = false;
+
+        _tableViewRoot.SetActive(false);
+        gameObject.SetActive(true);
+    }
+
+    /// <summary>
+    /// Hides the card hand and returns to the table.
+    /// </summary>
+    private void Close()
+    {
+        gameObject.SetActive(false);
+        _tableViewRoot.SetActive(true);
+    }
+
+    /// <summary>
+    /// Returns to the table, then uses the selected card.
+    /// </summary>
+    private void UseSelectedCard()
+    {
+        Close();
+        _roundManager.UseCard(_selectedCard);
+    }
 
     private void RefreshUseButton() => _useButton.interactable = _roundManager.CanUseCard;
 
-    private void HandleRoundFinished(bool isPlayerWin) => _descriptionPanel.SetActive(false);
+    private void HandleRoundFinished(bool isPlayerWin) => Close();
 }

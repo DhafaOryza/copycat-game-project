@@ -35,6 +35,11 @@ public class GlassUI : MonoBehaviour
     }
 
     /// <summary>
+    /// Shows the strength of a peeked glass.
+    /// </summary>
+    public void Reveal(int strength) => _strengthText.text = strength.ToString();
+
+    /// <summary>
     /// Enables or disables clicking.
     /// </summary>
     public void SetInteractable(bool isInteractable)
