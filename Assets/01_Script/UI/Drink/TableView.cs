@@ -34,6 +34,7 @@ public class TableView : MonoBehaviour
         _roundManager.BottlesChanged += ShowPreview;
         _roundManager.SelectionStarted += ShowSelection;
         _roundManager.RoundFinished += ShowResult;
+        _roundManager.TurnResolved += ShowDrinking;
         _roundManager.CardUsed += HandleCardUsed;
         _roundManager.TargetRequested += ShowTargetHint;
     }
@@ -44,6 +45,7 @@ public class TableView : MonoBehaviour
         _roundManager.BottlesChanged -= ShowPreview;
         _roundManager.SelectionStarted -= ShowSelection;
         _roundManager.RoundFinished -= ShowResult;
+        _roundManager.TurnResolved -= ShowDrinking;
         _roundManager.CardUsed -= HandleCardUsed;
         _roundManager.TargetRequested -= ShowTargetHint;
     }
@@ -91,6 +93,20 @@ public class TableView : MonoBehaviour
     /// Asks the player to pick a target glass.
     /// </summary>
     private void ShowTargetHint() => _statusText.text = "Pick a glass for your card";
+
+    /// <summary>
+    /// Locks the glasses while both sides are drinking.
+    /// </summary>
+    private void ShowDrinking()
+    {
+        foreach (GlassUI glass in _glasses)
+        {
+            glass.SetInteractable(false);
+        }
+
+        _statusText.text = "Drinking...";
+        RefreshStatus();
+    }
 
     /// <summary>
     /// Updates both status panels.

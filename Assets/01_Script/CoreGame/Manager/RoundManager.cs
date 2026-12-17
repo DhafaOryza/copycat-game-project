@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private int _maxChangesPerTurn = 2;
 
     [SerializeField] private CardData[] _startingCards;
+    [SerializeField] private float _drinkDuration = 1.5f;
 
     private readonly List<CardData> _hand = new List<CardData>();
     private readonly ShotTable _table = new ShotTable();
@@ -161,6 +163,15 @@ public class RoundManager : MonoBehaviour
         _enemy.Drink(_table.GetDrink(enemyIndex));
         TurnResolved?.Invoke();
 
+        StartCoroutine(CheckResultAfterDrink());
+    }
+
+    /// <summary>
+    /// Waits for the drinking moment before checking the result.
+    /// </summary>
+    private IEnumerator CheckResultAfterDrink()
+    {
+        yield return new WaitForSeconds(_drinkDuration);
         CheckResult();
     }
 
