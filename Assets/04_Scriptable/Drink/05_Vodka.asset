@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 664c5190786e0cf48b957a0e02b77bb4, type: 3}
   m_Name: 05_Vodka
   m_EditorClassIdentifier: Assembly-CSharp::DrinkData
-  _drinkName: 04_Vodka
-  _strength: 4
+  _drinkName: 05_Vodka
+  _strength: 5

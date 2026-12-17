@@ -27,10 +27,12 @@ public class ShotTable
     /// <summary>
     /// Returns the drink inside a specific glass.
     /// </summary>
-    public DrinkData GetDrink(int glassIndex)
-    {
-        return _glasses[glassIndex];
-    }
+    public DrinkData GetDrink(int glassIndex) => _glasses[glassIndex];
+
+    /// <summary>
+    /// Replaces the drink inside a specific glass.
+    /// </summary>
+    public void SetDrink(int glassIndex, DrinkData drink) => _glasses[glassIndex] = drink;
 
     /// <summary>
     /// Randomizes the glass positions (Fisher-Yates).

@@ -19,6 +19,9 @@ public class RoundManager : MonoBehaviour
 
     [SerializeField] private int _maxChangesPerTurn = 2;
 
+    [SerializeField] private CardData[] _startingCards;
+
+    private readonly List<CardData> _hand = new List<CardData>();
     private readonly ShotTable _table = new ShotTable();
 
     private RoundState _state;
@@ -27,10 +30,14 @@ public class RoundManager : MonoBehaviour
     public event Action TurnStarted;
     public event Action SelectionStarted;
     public event Action BottlesChanged;
+    public event Action HandChanged;
+    public event Action CardUsed;
     public event Action TurnResolved;
     public event Action<bool> RoundFinished;
 
     public IReadOnlyList<DrinkData> Bottles => _table.Bottles;
+    public IReadOnlyList<CardData> Hand => _hand;
+    public bool CanUseCard => _state == RoundState.PlayerTurn;
     public int ChangesLeft => _changesLeft;
     public int PlayerIntoxication => _player.Intoxication;
     public int EnemyIntoxication => _enemy.Intoxication;
@@ -44,6 +51,11 @@ public class RoundManager : MonoBehaviour
     {
         _player.ResetIntoxication();
         _enemy.ResetIntoxication();
+
+        _hand.Clear();
+        _hand.AddRange(_startingCards);
+        HandChanged?.Invoke();
+
         StartTurn();
     }
 
@@ -81,6 +93,18 @@ public class RoundManager : MonoBehaviour
 
         _state = RoundState.PlayerTurn;
         SelectionStarted?.Invoke();
+    }
+
+    /// <summary>
+    /// Uses a card once, then removes it from the hand.
+    /// </summary>
+    public void UseCard(CardData card)
+    {
+        if (!CanUseCard || !_hand.Remove(card)) return;
+
+        card.Use(_table, _player);
+        HandChanged?.Invoke();
+        CardUsed?.Invoke();
     }
 
     /// <summary>

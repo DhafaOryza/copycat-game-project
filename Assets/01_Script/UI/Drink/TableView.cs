@@ -10,7 +10,7 @@ public class TableView : MonoBehaviour
     [SerializeField] private Button _lockInButton;
     [SerializeField] private Button _changeButton;
     [SerializeField] private TMP_Text _changeText;
-    // [SerializeField] private TMP_Text _statusText;
+    [SerializeField] private TMP_Text _statusText;
     [SerializeField] private StatusUI _playerStatus;
     [SerializeField] private StatusUI _enemyStatus;
 
@@ -34,6 +34,7 @@ public class TableView : MonoBehaviour
         _roundManager.BottlesChanged += ShowPreview;
         _roundManager.SelectionStarted += ShowSelection;
         _roundManager.RoundFinished += ShowResult;
+        _roundManager.CardUsed += RefreshStatus;
     }
 
     private void OnDestroy()
@@ -42,6 +43,7 @@ public class TableView : MonoBehaviour
         _roundManager.BottlesChanged -= ShowPreview;
         _roundManager.SelectionStarted -= ShowSelection;
         _roundManager.RoundFinished -= ShowResult;
+        _roundManager.CardUsed -= RefreshStatus;
     }
 
     /// <summary>
@@ -58,7 +60,7 @@ public class TableView : MonoBehaviour
         _lockInButton.interactable = true;
         _changeButton.interactable = _roundManager.ChangesLeft > 0;
         _changeText.text = $"Change ({_roundManager.ChangesLeft})";
-        // _statusText.text = string.Empty;
+        _statusText.text = string.Empty;
         RefreshStatus();
     }
 
@@ -98,6 +100,6 @@ public class TableView : MonoBehaviour
         _lockInButton.interactable = false;
         _changeButton.interactable = false;
         RefreshStatus();
-        // _statusText.text = isPlayerWin ? "You win!" : "You lose!";
+        _statusText.text = isPlayerWin ? "You win!" : "You lose!";
     }
 }

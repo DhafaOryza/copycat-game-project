@@ -6,8 +6,10 @@ public class PlayerUI : MonoBehaviour
 
     [Header("Subsystem UI Elements")]
     [SerializeField] private TableView _tableView;
+    [SerializeField] private CardHandUI _cardHandUI;
 
     public TableView TableView => _tableView;
+    public CardHandUI CardHandUI => _cardHandUI;
 
     private void Awake()
     {
@@ -27,7 +29,10 @@ public class PlayerUI : MonoBehaviour
     {
         if (_tableView == null) _tableView = GetComponentInChildren<TableView>(true);
 
+        if (_cardHandUI == null) _cardHandUI = GetComponentInChildren<CardHandUI>(true);
+
         if (_tableView != null) _tableView.Initialize();
+        if (_cardHandUI != null) _cardHandUI.Initialize();
     }
 
     private void OnDestroy()

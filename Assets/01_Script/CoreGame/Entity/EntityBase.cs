@@ -22,6 +22,14 @@ public abstract class EntityBase : MonoBehaviour
     }
 
     /// <summary>
+    /// Lowers intoxication without going below zero.
+    /// </summary>
+    public void Recover(int amount)
+    {
+        _intoxication = Mathf.Max(0, _intoxication - amount);
+    }
+
+    /// <summary>
     /// Clears intoxication before a new round.
     /// </summary>
     public void ResetIntoxication()
